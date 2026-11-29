@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#070606">
+<meta name="apple-mobile-web-app-title" content="Night Log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-sigil-180.png">
+<link rel="icon" type="image/png" href="icon-sigil-192.png">
+<title>Night Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500;1,6..96,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, private, half-awake: quiet until touched
+   IDEA a risograph-printed night log: ruled tracklist bands on black stock, washed with blurred colour, halftone and grain
+   PICTURE the log itself, each entry a band tinted by its emotions; dot grids in pink and poppy orange as the print mark
+   COLOUR black stock #070606, paper ink #efe9dd, amber orange #ff7d1f as the accent, pink #ff8cc3, sun yellow #ffc21a for warnings
+   TYPE Inter Tight 800 tight-tracked for bands and titles, Bodoni Moda italic for month heads
+   LAYOUT one column up to 720px: title row with tools, new-entry band, then the ruled log; editor and panels as full sheets */
+:root{color-scheme:dark;--bg:#070606;--ink:#efe9dd;--dim:#9a948a;--line:#efe9dd;--acc:#ff7d1f;--pink:#ff8cc3;--warn:#ffc21a;--red:#ff3b30;--card:#131110;--edge:#2c2824;--on:#070606;--bg2:#161514;--nr:#171513;--glow:#1c1916;--track:#1d1a17;--box:#151311;--ph:#5a554e;--neutral:#3a3631;--vio:#c58cff;--mint:#4dfcc0;--cyan:#29c4ff;--newg:linear-gradient(100deg,#ffb3d6 0%,#ff9a4a 40%,#ff7d1f 58%,#ffcf73 100%);--btng:var(--newg);--bstops:#cc6419 0%,#ff7d1f 50%,#ffa462 100%;--gstops:#ffb3d6 0%,#ff9a4a 40%,#ff7d1f 58%,#ffcf73 100%;--newga:linear-gradient(in oklab 90deg,#ffb3d6 0%,#ff9a4a 16.7%,#ff7d1f 33.3%,#ffcf73 50%,#ff7d1f 66.7%,#ff9a4a 83.3%,#ffb3d6 100%);--top:calc(env(safe-area-inset-top) + 40px);--bot:calc(env(safe-area-inset-bottom) + 18px);--sans:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;--serif:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;--grain2:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .13 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg2);min-height:100%;overflow-x:hidden}
+body{margin:0;min-height:calc(100vh + env(safe-area-inset-bottom) + 60px);min-height:calc(100lvh + env(safe-area-inset-bottom) + 60px);width:100%;background:var(--bg) var(--grain2);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{overflow-x:clip;max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(var(--bot) + 40px) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:var(--top);padding-bottom:14px;border-bottom:1.5px solid var(--line)}
+h1{font:800 clamp(38px,11vw,56px)/.9 var(--sans);letter-spacing:-.055em;margin:0}
+h1 small{display:block;font:500 13px/1.3 var(--sans);letter-spacing:0;color:var(--dim);margin-top:8px}
+.tools{display:flex;gap:6px;flex:none}
+.ib{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--edge);background:var(--card);display:grid;place-items:center;padding:0;flex:none}
+.ib svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8}
+.ib[aria-pressed=true]{background:var(--ink)}.ib[aria-pressed=true] svg{stroke:var(--bg)}
+.dots{display:grid;grid-template-columns:repeat(8,7px);gap:5px;margin:16px 0 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--pink)}.dots i:nth-child(3n){background:var(--acc)}.dots i:nth-child(7n){background:transparent}
+.search{display:none;margin-top:14px}
+.search.on{display:block}
+.search input{width:100%;height:48px;border-radius:0;border:0;border-bottom:1.5px solid var(--ink);background:transparent;font-size:20px;font-weight:600;letter-spacing:-.02em;padding:0}
+.search input:focus{outline:none;border-bottom-color:var(--acc)}
+.search input::placeholder{color:var(--ph)}
+.search output{display:block;font-size:13px;color:var(--dim);margin-top:6px}
+.new{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 6px;padding:18px 16px;border:0;border-top:1.5px solid #000;border-bottom:1.5px solid #000;color:var(--on);text-align:left;background:var(--newg);position:relative;overflow:hidden}
+.new b{font:800 28px/1 var(--sans);letter-spacing:-.05em}
+.new span{font-size:13px;font-weight:600}
+.new::after,.band::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.45;mix-blend-mode:multiply;pointer-events:none}
+.norec{display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;background:var(--card);border:1.5px solid var(--edge);color:var(--ink);font:700 16px var(--sans);letter-spacing:-.02em}
+.norec span{font-weight:500;color:var(--dim);font-size:13px;margin-left:6px}
+.band.nr{background:var(--nr);color:var(--dim);padding-block:9px}
+.band.nr::before,.band.nr::after{display:none}
+.band.nr .d{color:var(--ink);font-size:18px}
+.band.nr .meta{margin-top:3px;font-weight:500}
+#editor.nr .dreamonly{display:none}
+#editor:not(.nr) .nronly{display:none}
+.facet{margin-top:14px}
+.facet .lab{margin-bottom:8px;font-weight:600}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 6px}
+.links button{text-align:left;padding:11px 14px;background:var(--card);border:1.5px solid var(--edge);color:var(--ink);font:700 15px var(--sans);letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.links button span{font-weight:500;color:var(--dim);font-size:13px}
+.moon{vertical-align:-2px;flex:none}
+.row1 .mo{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600}
+.pc{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border:1.4px solid currentColor;border-radius:999px}
+.mitem{display:grid;grid-template-columns:10px minmax(0,1fr);gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1.5px solid var(--edge);padding:16px 0;color:var(--ink)}
+.mitem .sw{width:10px;border-radius:999px;align-self:stretch;min-height:28px}
+.mitem q{display:block;font:italic 500 22px/1.25 var(--serif);quotes:none}
+.mitem small{display:block;color:var(--dim);font-size:13px;margin-top:6px}
+.mitem p{margin:6px 0 0;font-size:14px;color:var(--dim)}
+.pstat{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;color:var(--on)}
+#pcOrig summary{font-size:13px;color:var(--dim);cursor:pointer;margin-top:12px}
+#pcOrig p{font-size:15px;white-space:pre-wrap;margin:8px 0 0;border-left:2px solid var(--edge);padding-left:10px}
+.mol{margin-top:34px;border-top:1.5px solid var(--line);padding-top:14px}
+.molhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.molfig{position:relative;height:300px;margin:10px 0 6px;background:radial-gradient(ellipse at 50% 55%,var(--glow) 0%,transparent 70%);touch-action:pan-y;cursor:grab}
+.molfig canvas{position:absolute;inset:0;width:100%;height:100%}
+.molfig::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(239,233,221,.07) 1px,transparent 1.4px);background-size:5px 5px;pointer-events:none}
+.molname{font:800 clamp(34px,10vw,48px)/1 var(--sans);letter-spacing:-.05em;margin:0}
+.molmeta{font-size:14px;color:var(--dim);margin-top:6px}
+.molmeta b{color:var(--acc);font-weight:700}
+.moldesc{font-size:17px;line-height:1.45;margin:14px 0 6px}
+.molfacts{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.molfacts li{border-top:1.5px solid var(--edge);padding:10px 0 10px 26px;position:relative;font-size:15px;line-height:1.45}
+.molfacts li::before{content:"";position:absolute;left:2px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--pink)}
+.molfacts li:nth-child(2n)::before{background:var(--acc)}
+.techsteps{list-style:none;padding:0;margin:0;counter-reset:ts}
+.techsteps li{counter-increment:ts;border-top:1.5px solid var(--edge);padding:10px 0 10px 34px;position:relative;font-size:15px;line-height:1.45}
+.techsteps li::before{content:counter(ts);position:absolute;left:0;top:9px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--on);font:800 12px/22px var(--sans);text-align:center}
+.techsteps li:nth-child(2n)::before{background:var(--pink)}
+.techtip{font-size:14px;color:var(--dim);margin:10px 0 0;border-left:3px solid var(--acc);padding-left:10px}
+.molrisk{font-size:14px;color:var(--warn);margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--dim);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.month{font:italic 500 22px/1.2 var(--serif);color:var(--ink);margin:26px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.month small{font:500 13px var(--sans);color:var(--dim)}
+.band{display:block;width:100%;text-align:left;border:0;border-top:1.5px solid #000;padding:12px 14px 13px;color:var(--on);position:relative;overflow:hidden;margin:0}
+.band:last-child{border-bottom:1.5px solid #000}
+.band::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.32) 1.1px,transparent 1.5px);background-size:5px 5px;-webkit-mask-image:linear-gradient(90deg,transparent 62%,#000);mask-image:linear-gradient(90deg,transparent 62%,#000);pointer-events:none}
+.band>*{position:relative;z-index:1}
+.row1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.row1 .d{font:800 22px/1.05 var(--sans);letter-spacing:-.045em}
+.row1 .t{font-size:13px;font-weight:600;white-space:nowrap}
+.row1 .k{margin-left:auto;display:flex;gap:4px}
+.k i{font:700 11px/18px var(--sans);font-style:normal;width:20px;height:20px;border:1.4px solid var(--on);border-radius:50%;display:grid;place-items:center}
+.snip{font-size:15px;line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msg{font:italic 500 15px/1.35 var(--serif);margin-top:5px}
+.searching .snip{-webkit-line-clamp:4}
+.meta{display:flex;gap:12px;align-items:center;margin-top:7px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.lv{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}
+.lv u{width:9px;height:9px;border:1.3px solid var(--on);text-decoration:none}.lv u.f{background:var(--on)}
+mark{background:var(--bg);color:var(--ink);padding:0 2px}
+.empty{border-top:1.5px solid var(--line);padding:28px 0;color:var(--dim)}
+.empty b{display:block;color:var(--ink);font:800 26px/1.05 var(--sans);letter-spacing:-.04em;margin-bottom:8px}
+.status{font-size:13px;color:var(--dim);margin-top:22px;display:flex;align-items:center;gap:8px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}.status.ok i{background:var(--acc)}.status.warn i{background:var(--warn)}
+.sheet{display:none}
+.sheet.on{display:block}
+.sheet .wrap{padding-bottom:calc(var(--bot) + 110px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:var(--top);padding-bottom:10px;border-bottom:1.5px solid var(--line);position:sticky;top:0;background:var(--bg) var(--grain2);z-index:3}
+.bar h2{font:800 26px/1 var(--sans);letter-spacing:-.045em;margin:0}
+.bar .stamp{font-size:13px;color:var(--dim);font-weight:500}
+#txt{width:100%;min-height:40vh;background:transparent;border:0;resize:vertical;font-size:18px;line-height:1.5;padding:16px 0;color:var(--ink);outline:none}
+#txt::placeholder,.field::placeholder{color:var(--ph)}
+.field{width:100%;height:48px;background:var(--card);border:1.5px solid var(--edge);padding:0 12px;font-size:16px;border-radius:0;-webkit-appearance:none}
+.field:focus{outline:none;border-color:var(--acc)}
+.sec{border-top:1.5px solid var(--edge);padding:14px 0 16px}
+.sec>label,.lab{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;margin-bottom:10px;color:var(--ink)}
+.hint{font-weight:500;color:var(--dim);text-align:right}
+#statBody .hint,#preBody .hint{white-space:nowrap}
+.rwt{display:flex;gap:8px;align-items:center}.rwt .datein{width:132px;height:40px;padding:0 10px;font-size:15px}
+.rwt .x{flex:none;width:40px;height:40px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font-size:15px}
+#wakes+#rewakes .rw:first-child,.rw{margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--edge)}
+.rw .lab{display:flex;justify-content:space-between;align-items:center}
+.eir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:8px}.eir span{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}.eir span i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.seg3{display:flex;gap:4px}.seg3 button{height:36px;padding:0 10px;border:1.5px solid var(--edge);background:var(--card);color:var(--dim);font:600 13px var(--sans)}.seg3 button[aria-pressed="true"]{background:linear-gradient(in oklab var(--ang),var(--bstops)) center/130px 130px no-repeat var(--acc);border-color:transparent;color:var(--on)}
+#emoInt:not(:empty){margin-top:14px;padding-top:10px;border-top:1.5px dashed var(--edge)}
+.lqbox{margin-top:16px}.lqrule{margin:6px 0 0;color:var(--vio);font-weight:600}#lqSkip button{background:none;border:0;padding:0 0 0 6px;color:var(--acc);font:600 13px var(--sans)}
+.dtabs button em{font-style:normal;font-size:11px;font-weight:700;color:var(--vio)}.dtabs button[aria-selected="true"] em{color:#5b2d99}.lq{border-top:1.5px solid var(--edge);padding:12px 0}.lq p{margin:0 0 8px;font-size:15px;line-height:1.4}.lq p b{color:var(--dim);margin-right:6px}
+.br em small{display:block;font-weight:500;font-size:11px;color:var(--dim)}.br.few{opacity:.42}.br .tr b{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink);opacity:.85}.br .tr b::before,.br .tr b::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--ink)}.br .tr b::before{left:0}.br .tr b::after{right:0}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.dtabs button{height:38px;padding:0 14px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:700 14px var(--sans);display:flex;align-items:center;gap:7px}
+.dtabs button[aria-selected="true"]{background:var(--ink);color:var(--on);border-color:var(--ink)}
+.dtabs button i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--ph))}
+.dtabs .add{border-style:dashed;color:var(--dim);background:none}
+.dact{display:flex;gap:8px;flex-wrap:wrap}
+.nightbar{margin:26px 0 0;padding:14px 0 6px;border-top:3px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.nightbar span{font:800 22px/1 var(--sans);letter-spacing:-.03em}.nightbar small{color:var(--dim);font-size:13px}
+.allbtn{width:100%;margin-top:8px;text-align:left;padding:14px;background:var(--card);border:1.5px solid var(--edge);color:var(--ink);font:700 16px var(--sans);letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.allbtn>span{font-weight:500;color:var(--dim);font-size:13px;white-space:nowrap}
+#recentH{margin-top:22px}
+.linkbtn{background:none;border:0;padding:0 0 0 8px;font:600 13px var(--sans);color:var(--acc);min-height:24px}
+.addrow{display:flex;gap:8px;margin-top:10px}.addrow .field{flex:1;min-width:0}.addrow .btn{flex:none;height:48px;padding:0 16px}.addrow .btn:disabled{opacity:.4}
+.chip.morechip{border-style:dashed;color:var(--dim)}
+.pplist{display:flex;flex-direction:column;gap:8px}
+.pprow{display:flex;gap:8px;align-items:center}.pprow .field{flex:1;min-width:0;height:44px}.pprow small{color:var(--dim);font-size:12px;min-width:22px;text-align:right}
+.pprow .x{flex:none;width:44px;height:44px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font-size:16px}
+#techName{margin-top:4px}
+#all .search{margin-top:12px}
+.filt{margin-top:14px}
+#fCustom .datein{width:auto;flex:1 1 140px}
+select.field{color:var(--ink);background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.dlg .btn.warnbtn{background:var(--red);border-color:var(--red);color:#fff}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.th{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0;border:1.5px solid var(--te);background:var(--tb);color:var(--ti);text-align:left;overflow:hidden;min-height:104px}
+.th .sw{height:36px;background:var(--tg);position:relative;border-bottom:1.5px solid #000}
+.th .sw::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.34) 1.1px,transparent 1.5px);background-size:5px 5px;-webkit-mask-image:linear-gradient(90deg,transparent 45%,#000);mask-image:linear-gradient(90deg,transparent 45%,#000)}
+.th b{font:800 15px/1.1 var(--sans);letter-spacing:-.02em;padding:9px 10px 3px}
+.th small{padding:0 10px 26px;font-size:11px;line-height:1.3;color:var(--td)}
+.th .dots{position:absolute;left:10px;bottom:9px;display:flex;gap:4px}.th .dots i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.th[aria-pressed=true]{border-color:var(--ta);box-shadow:inset 0 0 0 1.5px var(--ta)}
+.th[aria-pressed=true]::after{content:"✓";position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--tb);color:var(--ta);font:800 13px/22px var(--sans);text-align:center}
+
+
+/* gradients on the home screen run in one direction and loop seamlessly (mirrored stops, tile shifted by its full width) */
+#home .new,#home .dnew,#bSave{background:var(--newga);background-size:400% 100%;background-repeat:repeat-x;background-position:0% 50%}
+.band:not(.nr){background-size:400% 100%!important;background-repeat:repeat-x!important}
+@media (prefers-reduced-motion:no-preference){
+ #home .new,#home .dnew,#bSave{animation:loop 22s linear infinite}
+ #home #list .band:not(.nr){animation:loop 28s linear infinite}
+ #home #list .band:not(.nr):nth-child(2n){animation-duration:36s}}
+@keyframes loop{from{background-position:0% 50%}to{background-position:133.3333% 50%}}
+/* primary buttons: the gradient direction slowly turns */
+@property --ang{syntax:"<angle>";inherits:false;initial-value:135deg}
+.btn:not(.ghost):not(.danger){background:linear-gradient(in oklab var(--ang),var(--bstops)) center/300px 300px no-repeat var(--acc)}
+@media (prefers-reduced-motion:no-preference){
+ .btn:not(.ghost):not(.danger):not(#bSave),.chip[aria-pressed=true]:not([style*="--c"]),.seg3 button[aria-pressed="true"]{animation:spin 9s linear infinite}}
+@keyframes spin{to{--ang:495deg}}
+
+/* --- Patterns: overview + deep stats --- */
+.stabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:14px 0 18px;background:var(--card);border:1px solid var(--edge);border-radius:999px}
+.stabs button{height:40px;border:0;border-radius:999px;background:none;color:var(--dim);font:700 15px var(--sans);letter-spacing:-.01em}
+.stabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#statBody svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.phead h3{font:800 clamp(30px,9vw,40px)/1 var(--sans);letter-spacing:-.05em;margin:0}
+.phead span{display:block;color:var(--dim);font-size:14px;margin-top:6px}
+.pnav{display:flex;gap:6px}.pnav .ib{width:40px;height:40px}.pnav .ib svg{width:18px;height:18px}.pnav .ib:disabled{opacity:.3}
+.pchips{margin:14px 0 16px}.pchips .chip{min-height:36px;padding:6px 14px;font-size:14px}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:156px;padding:12px 13px 14px;text-align:left;background:var(--card);border:1px solid var(--edge);border-radius:16px;color:var(--ink)}
+.tile .tl{display:flex;align-items:center;gap:2px;font:600 13px var(--sans);color:var(--dim);margin-bottom:auto}.tile .tl svg{width:14px;height:14px}
+.tile .tnum{font:800 58px/.9 var(--sans);letter-spacing:-.06em}
+.tile .tname{font:800 21px/1.05 var(--sans);letter-spacing:-.035em;word-break:break-word}
+.tile .tsub{font-size:13px;color:var(--dim)}
+.t-hero{grid-row:span 2;background:var(--newga);background-size:400% 100%;color:var(--on);border:0}
+.t-hero .tl,.t-hero .tsub{color:color-mix(in srgb,var(--on) 72%,transparent)}.t-hero .tnum{font-size:96px}
+.t-hero::after,.icard::after,.av::after,.blob::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.28) 1.1px,transparent 1.5px);background-size:5px 5px;-webkit-mask-image:linear-gradient(160deg,transparent 45%,#000);mask-image:linear-gradient(160deg,transparent 45%,#000);pointer-events:none;border-radius:inherit}
+@media (prefers-reduced-motion:no-preference){.t-hero{animation:loop 22s linear infinite}}
+.av{position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:var(--c);color:#0a0808;display:grid;place-items:center;font:800 19px var(--sans);overflow:hidden}
+.av.big{width:58px;height:58px;font-size:26px;margin:6px 0 4px}
+.blob{position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in oklab,var(--c) 55%,#fff),var(--c) 70%);overflow:hidden}
+.blob.big{width:58px;height:58px;margin:6px 0 4px}
+.ovh{font:italic 500 22px/1.2 var(--serif);margin:30px 0 12px;display:flex;justify-content:space-between;align-items:baseline}.ovh .hint{font:500 13px var(--sans);color:var(--dim);font-style:normal}
+.ins{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}.ins::-webkit-scrollbar{display:none}
+.icard{position:relative;flex:none;scroll-snap-align:start;width:152px;height:212px;border:0;border-radius:16px;background:var(--ib);color:var(--if);padding:13px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;overflow:hidden}
+.icard .ik{font:700 11px/1.2 var(--sans);letter-spacing:.02em;opacity:.72}
+.icard .ibig{margin-top:auto;font:800 30px/.95 var(--sans);letter-spacing:-.05em;word-break:break-word;hyphens:auto}
+.icard .ism{font:600 13px/1.25 var(--sans);margin-top:7px}
+.icard .ift{font:500 11px/1.2 var(--sans);opacity:.7;margin-top:6px}
+.icard.big{width:min(86vw,400px);height:min(66vh,540px);padding:24px;border-radius:22px}
+.icard.big .ik{font-size:14px}.icard.big .ibig{font-size:clamp(48px,15vw,72px)}.icard.big .ism{font-size:20px}.icard.big .ift{font-size:14px}
+.story{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px)}
+.story.on{display:flex;animation:homeIn .2s ease-out both}
+.sbars{display:flex;gap:4px;width:min(86vw,400px)}.sbars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22)}.sbars i.on{background:#fff}
+.sact{display:flex;gap:8px}.sact .btn{border-radius:999px}
+.weeks{border-bottom:1px solid var(--edge)}
+.wk{width:100%;display:flex;align-items:center;gap:12px;padding:11px 0;border:0;border-top:1px solid var(--edge);background:none;color:var(--ink);text-align:left}
+.wk .sw{width:40px;height:40px;border-radius:10px;flex:none}
+.wk .wt{flex:1;font:700 16px/1.2 var(--sans);letter-spacing:-.02em}.wk .wt small{display:block;font:500 13px var(--sans);color:var(--dim);margin-top:3px;letter-spacing:0}
+.wk svg{width:18px;height:18px;color:var(--dim)}.wk.on .wt{color:var(--acc)}
+.tolab{width:100%;margin-top:26px;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:16px;background:var(--card);border:1px solid var(--edge);border-radius:16px;color:var(--ink);font:800 18px var(--sans);letter-spacing:-.03em}
+.tolab span{grid-column:1;font:500 13px var(--sans);color:var(--dim);letter-spacing:0;margin-top:3px}.tolab svg{grid-row:1/3;grid-column:2;width:20px;height:20px}
+.sback{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--dim);font:600 14px var(--sans);padding:4px 0;margin:0 0 6px}.sback svg{width:16px;height:16px}
+.dkick{display:none}
+.dhead{font:800 clamp(28px,8vw,36px)/1.08 var(--sans);letter-spacing:-.045em;margin:6px 0 18px}.dhead em{font-style:normal;color:var(--acc)}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--edge)}
+.rank .rk{width:24px;font:800 17px var(--sans);color:var(--dim);text-align:right;flex:none}
+.rank .nm{flex:1;font:700 16px/1.2 var(--sans);letter-spacing:-.02em;min-width:0}.rank .nm small{display:block;font:500 13px var(--sans);color:var(--dim);margin-top:3px}
+.mv{font:700 12px var(--sans);font-style:normal;color:var(--dim);flex:none}.mv.mup{color:var(--mint)}.mv.mdn{color:var(--pink)}.mv.mnew{color:var(--on);background:var(--acc);padding:2px 7px;border-radius:999px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.jump .chip{min-height:34px;padding:6px 13px;font-size:14px}
+.grp{margin-top:30px}.gh{font:italic 500 28px/1.1 var(--serif);margin:0 0 10px}.gh small{display:block;font:500 13px var(--sans);font-style:normal;color:var(--dim);margin-top:6px}
+#statBody .list .band{border-radius:0}
+/* --- 2026 pass: thumb dock, selective glass, scroll reveal, calm dimming --- */
+header .logo{width:82px;height:84px;flex:none;margin:-14px -2px -4px 0;background:var(--ink);-webkit-mask:var(--lg) center/contain no-repeat;mask:var(--lg) center/contain no-repeat}
+#home{padding-bottom:calc(var(--bot) + 120px)}
+.dock{position:fixed;z-index:20;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:560px;margin:0 auto;display:flex;align-items:center;gap:4px;padding:6px;border-radius:28px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);background:color-mix(in srgb,var(--bg) 92%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.dock,.toast{-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+ .dock{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+}
+.dk{flex:none;width:62px;height:52px;border:0;background:none;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);padding:0}
+.dk svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:1.8}
+.dk span{font:600 10.5px/1 var(--sans);letter-spacing:.01em}
+.dk:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.dnew{flex:1;height:52px;border:0;border-radius:22px;background:var(--newg);color:var(--on);display:flex;align-items:center;justify-content:center;gap:7px;font:800 17px/1 var(--sans);letter-spacing:-.03em;min-width:0;padding:0 10px;white-space:nowrap}
+.dnew svg{width:20px;height:20px;stroke:var(--on);fill:none;stroke-width:2.6;flex:none}
+.dnew:active,.new:active{transform:scale(.985)}
+@media (max-width:359px){.dk{width:52px}.dk span{font-size:9.5px}.dnew b{font-size:15px}}
+.toast{background:color-mix(in srgb,var(--ink) 88%,transparent);border-radius:16px;bottom:calc(env(safe-area-inset-bottom) + 84px)}
+.sheet.on>.wrap{animation:sheetIn .26s cubic-bezier(.2,.8,.2,1) backwards}
+#home.back{animation:homeIn .22s ease-out both}
+@keyframes sheetIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes homeIn{from{opacity:.4}to{opacity:1}}
+.sheet.drag,.sheet.drag>.wrap{animation:none;transition:none}
+p,.note,.empty,li{text-wrap:pretty}h1,h2,h3,.molname{text-wrap:balance}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+ #allList .band,.stat-top>div,#statBody .br{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 55%}}}
+@keyframes reveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sheet.on>.wrap,#home.back{animation:none}}
+html.dim .new,html.dim .dnew,html.dim .band,html.dim .btn:not(.ghost):not(.danger),html.dim canvas,html.dim .chip[aria-pressed=true],html.dim .th .sw,html.dim header .logo,html.dim .cal i{filter:brightness(.7) saturate(.8)}
+html.dim body{color:color-mix(in srgb,var(--ink) 84%,var(--bg))}
+.cal{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin-top:4px}
+.cal i{aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.cal i::after{content:"";width:34%;height:34%;border-radius:50%;background:var(--edge)}
+.cal i.nr::after{width:46%;height:46%;background:var(--ph)}
+.cal i.d::after{width:64%;height:64%;background:var(--acc)}
+.cal i.l::after{width:92%;height:92%;background:var(--pink);box-shadow:0 0 10px color-mix(in srgb,var(--pink) 60%,transparent)}
+.cal i.t{outline:1.5px solid var(--ink);outline-offset:1px}
+.cal i.f::after{opacity:0}
+.calkey{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--dim)}.calkey span{display:inline-flex;align-items:center;gap:6px}.calkey em{width:10px;height:10px;border-radius:50%;background:var(--c)}
+@media (max-width:359px){.row1 .lg{display:none}}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--edge);background:var(--card);font-size:15px;font-weight:600;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{background:var(--c,linear-gradient(in oklab var(--ang),var(--bstops)) center/130px 130px no-repeat var(--acc));border-color:transparent;color:var(--on)}
+.chip sup{font-size:11px;font-weight:800;background:var(--bg);color:var(--ink);border-radius:50%;min-width:17px;height:17px;display:grid;place-items:center;line-height:1;padding:0 3px}
+.chip .sw{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.chip[aria-pressed=true] .sw{background:var(--on)}
+.eg+.eg{margin-top:12px}
+.egl{font:italic 500 15px/1.2 var(--serif);color:var(--dim);margin-bottom:7px}
+.chip small{font-weight:500;opacity:.7;font-size:14px}
+.scale{display:grid;gap:4px}
+.scale button{height:46px;border:1.5px solid var(--edge);background:var(--card);font:800 17px var(--sans);padding:0;color:var(--ink)}
+.scale-lab{font-size:15px;font-weight:600;margin-top:8px;min-height:22px}
+.stepper{display:flex;align-items:center}
+.stepper button{width:56px;height:48px;border:1.5px solid var(--edge);background:var(--card);font:700 24px var(--sans)}
+.stepper output{width:72px;text-align:center;font:800 30px var(--sans);letter-spacing:-.04em}
+.datein{display:block;width:100%;max-width:100%;min-width:0;height:46px;background:var(--card);border:1.5px solid var(--edge);padding:0 12px;font-size:16px;line-height:46px;color-scheme:dark;border-radius:0;-webkit-appearance:none;appearance:none;text-align:left}
+.datein::-webkit-date-and-time-value{text-align:left;margin:0}
+.datein{color:var(--ink)}
+.datein:focus-visible{outline-offset:-2px}
+.datein::-webkit-datetime-edit{padding:0}
+#wakeDate{max-width:220px}
+#custom .datein{width:auto;flex:1 1 140px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pair label{font-size:13px;font-weight:600;color:var(--dim);display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;overflow:hidden}
+.pair input{width:100%}
+details.more{border-top:1.5px solid var(--line);margin-top:6px}
+details.more>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0;cursor:pointer}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary b{font:800 24px/1 var(--sans);letter-spacing:-.045em}
+details.more>summary span{font-size:13px;color:var(--dim);text-align:right}
+details.more>summary::after{content:"+";font:500 30px/1 var(--sans);width:24px;text-align:center}
+details.more[open]>summary::after{content:"−"}
+.sub{font:italic 500 20px/1.2 var(--serif);margin:18px 0 2px}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:5;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 0%,transparent) 0%,color-mix(in srgb,var(--bg) 18%,transparent) 18%,color-mix(in srgb,var(--bg) 42%,transparent) 34%,color-mix(in srgb,var(--bg) 66%,transparent) 50%,color-mix(in srgb,var(--bg) 85%,transparent) 66%,color-mix(in srgb,var(--bg) 96%,transparent) 82%,var(--bg) 100%);pointer-events:none;padding:56px max(16px,env(safe-area-inset-right)) var(--bot) max(16px,env(safe-area-inset-left))}
+.foot .in{max-width:720px;margin:0 auto;display:flex;gap:8px;pointer-events:auto}
+.btn{height:54px;padding:0 20px;border:0;font:800 19px var(--sans);letter-spacing:-.03em;background:var(--btng);color:var(--on);flex:1}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--edge);flex:none}
+.btn.danger{background:transparent;color:var(--red);border:1.5px solid var(--red);flex:none}
+.btn.sm{height:46px;font-size:16px;flex:none}
+.btn.xs{height:38px;font-size:14px;padding:0 14px;flex:none}
+.note{font-size:13px;color:var(--dim);margin-top:8px}
+.times{font-size:13px;color:var(--dim);display:grid;gap:2px;padding:12px 0}
+.seg{display:flex;flex-wrap:wrap;gap:7px}
+.stat-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-bottom:1.5px solid var(--line)}
+.stat-top div{padding:14px 0 12px;border-top:1.5px solid var(--edge)}
+.stat-top b{display:block;font:800 clamp(30px,8vw,40px)/1 var(--sans);letter-spacing:-.05em}
+.stat-top span{font-size:13px;color:var(--dim)}
+.bars{display:grid;gap:7px}
+.br{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:14px}
+.br .tr{height:16px;background:var(--track);position:relative}
+.br .tr i{position:absolute;inset:0 auto 0 0;background:var(--c,var(--acc))}
+.br em{font-style:normal;text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.br .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copybox{width:100%;height:160px;background:var(--card);border:1.5px solid var(--edge);font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;display:none}
+.copybox.on{display:block}
+.dlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.75);display:none;place-items:center;padding:20px}
+.dlg.on{display:grid}
+.dlg .box{background:var(--box);border:1.5px solid var(--edge);padding:20px;max-width:360px;width:100%}
+.dlg p{margin:0 0 16px;font-size:17px;font-weight:600}
+.dlg .in{display:flex;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(var(--bot) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--on);font-weight:700;font-size:15px;padding:10px 16px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.filebtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<script>
+(function(){
+/* themes: dark stock + inks taken from the cosmos vision board */
+var T={
+ riso:{name:"Riso night",from:"orange & pink riso on black stock",bg:"#070606",ink:"#efe9dd",acc:"#ff7d1f",pink:"#ff8cc3",vio:"#c58cff",warn:"#ffc21a",mint:"#4dfcc0",cyan:"#29c4ff",g:["#ffb3d6","#ff9a4a","#ff7d1f","#ffcf73"],
+  fix:{dim:"#9a948a",card:"#131110",edge:"#2c2824",bg2:"#161514",nr:"#171513",glow:"#1c1916",track:"#1d1a17",box:"#151311",ph:"#5a554e",neutral:"#3a3631",on:"#070606"}},
+ garden:{name:"Night garden",from:"bioluminescent foliage after dark",bg:"#040a0b",ink:"#e2f3ee",acc:"#3dffc8",pink:"#8ff0ff",vio:"#a98cff",warn:"#e8ff6a",mint:"#7dffb0",cyan:"#29c4ff",g:["#c8fff1","#3dffc8","#29c4ff","#a98cff"]},
+ jacaranda:{name:"Jacaranda",from:"violet blossoms against a night sky",bg:"#08060f",ink:"#ede6f7",acc:"#b98cff",pink:"#ff8fe0",vio:"#8f7dff",warn:"#ffd27a",mint:"#9fe8ff",cyan:"#6fa8ff",g:["#f0dcff","#c9a2ff","#b98cff","#ff8fe0"]},
+ acid:{name:"Acid '67",from:"60s ballroom posters, acid green and magenta",bg:"#090a05",ink:"#f2f0dc",acc:"#b4ff2e",pink:"#ff2fb0",vio:"#c06bff",warn:"#ffe11a",mint:"#4dffa0",cyan:"#29e0ff",g:["#ff2fb0","#ff7d1f","#ffe11a","#b4ff2e"]},
+ chroma:{name:"Misprint",from:"cyan, magenta and yellow out of register",bg:"#060609",ink:"#eef0f4",acc:"#2ee6ff",pink:"#ff36d2",vio:"#9b7bff",warn:"#fff23a",mint:"#45ff9a",cyan:"#5fd0ff",g:["#2ee6ff","#9b7bff","#ff36d2","#fff23a"]},
+ vermilion:{name:"Vermilion",from:"red-orange type posters",bg:"#0c0605",ink:"#f6eadb",acc:"#ff4a1f",pink:"#ffa48a",vio:"#ff6f8e",warn:"#ffc84a",mint:"#ffd0a8",cyan:"#ff8a5a",g:["#ff2a14","#ff4a1f","#ff8a3d","#ffc84a"]},
+ codex:{name:"Magenta codex",from:"magenta line art on black book covers",bg:"#0a0509",ink:"#f4e6f0",acc:"#ff3fd2",pink:"#ff9ae8",vio:"#b56bff",warn:"#ffd36b",mint:"#ff7ab8",cyan:"#d6a0ff",g:["#ffc4f0","#ff9ae8","#ff3fd2","#b56bff"]},
+ cobalt:{name:"Cobalt ink",from:"blue brush strokes over newsprint, red stamp",bg:"#05070e",ink:"#eceef5",acc:"#7d95ff",pink:"#ff6b5e",vio:"#a78bff",warn:"#ffe36b",mint:"#8ff0ff",cyan:"#4fb8ff",g:["#dfe6ff","#9fb4ff","#7d95ff","#8ff0ff"]},
+ sun:{name:"Sun press",from:"yellow riso stock and red lips",bg:"#0a0904",ink:"#f6efd6",acc:"#ffd60a",pink:"#ff4a3d",vio:"#ff8a6a",warn:"#ffe85a",mint:"#fff3a0",cyan:"#ff9a2a",g:["#fff3a0","#ffd60a","#ff9a1a","#ff4a3d"]},
+ poppy:{name:"Poppy",from:"botanical plates, poppy red and seed-pod sage",bg:"#070a09",ink:"#ece6d6",acc:"#ff4b3a",pink:"#9fd8c4",vio:"#7fb7a8",warn:"#e8c25a",mint:"#c4e8d8",cyan:"#6fb3c8",g:["#9fd8c4","#e8c25a","#ff7a4a","#ff4b3a"]},
+ rainbow:{name:"Rainbow",from:"the full spectrum on neutral black, pink buttons",bg:"#0a0a0a",ink:"#f2f2f2",acc:"#ff5fb7",pink:"#ffd60a",vio:"#8f6bff",warn:"#ff9f0a",mint:"#34e07a",cyan:"#30b0ff",g:["#ff3b30","#ff9f0a","#ffd60a","#34e07a","#30b0ff","#8f6bff","#ff5fb7"],
+  fix:{card:"#141414",edge:"#2a2a2a",dim:"#9a9a9a",ph:"#5c5c5c",bg2:"#121212",nr:"#151515",glow:"#1a1a1a",track:"#1c1c1c",box:"#151515",neutral:"#383838",on:"#0a0a0a"}},
+ xerox:{name:"Xerox",from:"black-and-white photocopy, red drips",bg:"#080808",ink:"#ecece8",acc:"#f6f6f2",pink:"#ff2a2a",vio:"#b8b8b2",warn:"#ff5a3a",mint:"#d8d8d2",cyan:"#9a9a94",g:["#f6f6f2","#d4d4cf","#f6f6f2","#ff2a2a"]}
+};
+function rgb(h){h=h.replace("#","");return [0,2,4].map(function(i){return parseInt(h.substr(i,2),16)})}
+function hex(a){return "#"+a.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?"0":"")+v.toString(16)}).join("")}
+function mix(a,b,f){var A=rgb(a),B=rgb(b);return hex(A.map(function(v,i){return v+(B[i]-v)*f}))}
+function derive(t){var v={bg:t.bg,ink:t.ink,line:t.ink,acc:t.acc,pink:t.pink,vio:t.vio,warn:t.warn,mint:t.mint,cyan:t.cyan,
+  dim:mix(t.ink,t.bg,.4),card:mix(t.bg,t.ink,.06),edge:mix(t.bg,t.ink,.16),bg2:mix(t.bg,t.ink,.06),nr:mix(t.bg,t.ink,.065),glow:mix(t.bg,t.ink,.08),track:mix(t.bg,t.ink,.085),box:mix(t.bg,t.ink,.07),ph:mix(t.ink,t.bg,.64),neutral:mix(t.bg,t.ink,.2),on:mix(t.bg,"#000000",.15)};
+  for(var k in (t.fix||{}))v[k]=t.fix[k];
+  v.newg=grad(t.g);v.newga=grad(t.g.concat(t.g.slice(0,-1).reverse()),1).replace("100deg","in oklab 90deg");v.btng="linear-gradient(100deg,"+t.acc+" 0%,"+mix(t.acc,"#ffffff",.22)+" 100%)";v.bstops=mix(t.acc,"#000000",.2)+" 0%,"+t.acc+" 50%,"+mix(t.acc,"#ffffff",.3)+" 100%";v.gstops=grad(t.g).replace(/^linear-gradient\(100deg,/,"").replace(/\)$/,"");return v}
+/* gradient from any number of stops; four-stop themes keep their original spacing */
+function grad(g,even){if(g.length===4&&!even)return "linear-gradient(100deg,"+g[0]+" 0%,"+g[1]+" 40%,"+g[2]+" 58%,"+g[3]+" 100%)";
+  return "linear-gradient(100deg,"+g.map(function(c,i){return c+" "+Math.round(i/(g.length-1)*1000)/10+"%"}).join(",")+")"}
+window.NL_GRAD=grad;
+window.NL_THEMES=T;window.NL_ORDER=Object.keys(T);
+window.nlTheme=function(id){if(!T[id])id="riso";var v=derive(T[id]),d=document.documentElement;
+  for(var k in v)d.style.setProperty("--"+k,v[k]);d.setAttribute("data-skin",id);
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",v.bg);
+  /* canvas palette: every slot distinct so captured colours can be remapped */
+  var tc={ink:v.ink,dim:v.ph,acc:v.acc,pink:v.pink,vio:v.vio,yel:v.warn,mint:v.mint,cyan:v.cyan},seen={};
+  for(var key in tc){var c=tc[key];while(seen[c]){var a=rgb(c);a[2]=a[2]>128?a[2]-1:a[2]+1;c=hex(a)}seen[c]=1;tc[key]=c}
+  window.NL_TC=tc;window.NL_SKIN=id;return v};
+var s="riso";try{s=localStorage.getItem("nightlog.theme")||"riso"}catch(e){}
+window.nlTheme(s);
+})();
+</script>
+</head>
+<body>
+<div class="wrap" id="home">
+  <header>
+    <h1>Night Log<small id="subline">Dream journal</small></h1>
+    <span class="logo" aria-hidden="true" style="--lg:url(data:image/webp;base64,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)"></span>
+  </header>
+  <nav class="dock" aria-label="Quick actions">
+    <button class="dk" id="bSearch" aria-label="Search all entries"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>
+    <button class="dk" id="bStats" aria-label="Patterns"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg><span>Patterns</span></button>
+    <button class="dnew" id="bNew2"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><b>New entry</b></button>
+    <button class="dk" id="bExport" aria-label="Export and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button>
+  </nav>
+  <button class="new" id="bNew"><b>New entry</b><span id="nowStamp"></span></button>
+  <button class="norec" id="bNoRec">No recall<span>nothing remembered from last night</span></button>
+  <div class="links"><button id="bBook">Messages<span id="bookN"></span></button><button id="bPre">Precognition<span id="preN"></span></button></div>
+  <div class="month" id="recentH">Latest dreams</div>
+  <div id="list"></div>
+  <button class="allbtn" id="bAll">All entries<span><span id="allN"></span> · search and filter →</span></button>
+  <div class="status" id="status"><i></i><span>Saved on this device</span></div>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+
+<section class="sheet" id="editor" aria-label="Dream entry">
+  <div class="wrap">
+    <div class="bar"><div><h2 id="edTitle">New entry</h2><div class="stamp" id="edStamp"></div></div><button class="ib" id="edClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <div class="sec nronly" style="border-top:0"><p class="note" style="margin:6px 0 10px;font-size:15px">Logging a night with no dream remembered. These nights keep your percentages honest.</p><button class="btn ghost xs" id="bRemember">I remember something after all</button></div>
+    <div class="dtabs dreamonly" id="dtabs" role="tablist" aria-label="Dreams this night"></div>
+    <textarea class="dreamonly" id="txt" placeholder="What happened? Write it fast, fix it later." autocapitalize="sentences"></textarea>
+    <p class="note dreamonly" id="codesLine" style="margin:6px 0 0"></p>
+    <div class="sec dreamonly"><div class="lab">Type <span class="hint">pick all that fit</span></div><div class="chips" id="kinds"></div></div>
+    <div class="sec dreamonly"><div class="lab">Lucidity <span class="hint">0 none · 5 full</span></div><div class="scale" id="luc" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div><div class="scale-lab" id="lucLab"></div><div id="facets">
+      <div class="facet"><div class="lab">Insight <span class="hint">knowing it's a dream</span></div><div class="scale" id="fIns" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div></div>
+      <div class="facet"><div class="lab">Control <span class="hint">changing the dream</span></div><div class="scale" id="fCtl" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div></div>
+      <div class="facet"><div class="lab">Waking memory <span class="hint">remembering your real life and plans</span></div><div class="scale" id="fMem" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div></div>
+    </div>
+      <p class="note" id="lqSkip" style="margin:14px 0 0"></p>
+      <details class="more lqbox" id="lqBox"><summary><b>LuCiD</b><span id="lqSum">28 questions</span></summary>
+        <p class="note lqrule" id="lqRule"></p>
+        <p class="note" style="margin:4px 0 10px">Lucidity and Consciousness in Dreams scale (Voss et al., 2013), a validated 28-item questionnaire. One per night: the most lucid dream (lucidity 1+), or, if none was lucid, the first dream on Mondays, Wednesdays and Fridays as a comparison. 0 = strongly disagree, 5 = strongly agree.</p>
+        <div id="lqList"></div><div id="lqScores"></div>
+      </details></div>
+    <div class="sec dreamonly"><div class="lab">Clarity <span class="hint">how vivid</span></div><div class="scale" id="cla" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div><div class="scale-lab" id="claLab"></div></div>
+    <div class="sec dreamonly"><div class="lab">Bizarreness <span class="hint">how strange it was</span></div><div class="scale" id="biz" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div><div class="scale-lab" id="bizLab"></div></div>
+    <div class="sec dreamonly"><div class="lab">Emotions <span class="hint">as many as fit, first sets the colour</span></div><div id="emos"></div><div id="emoInt"></div></div>
+    <div class="sec dreamonly"><div class="lab">People <button class="linkbtn" id="mg_people" type="button">Edit list</button></div><div class="chips" id="pp_people"></div>
+      <div class="addrow"><input id="in_people" class="field" placeholder="Add or find someone" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Add or find someone"><button class="btn ghost" id="add_people" type="button">Add</button></div></div>
+    <div class="sec dreamonly"><div class="lab">Places <button class="linkbtn" id="mg_places" type="button">Edit list</button></div><div class="chips" id="pp_places"></div>
+      <div class="addrow"><input id="in_places" class="field" placeholder="Add or find a place" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Add or find a place"><button class="btn ghost" id="add_places" type="button">Add</button></div></div>
+    <div class="sec dreamonly"><div class="lab">Dream duration <span class="hint">how long it felt</span></div><div class="chips" id="durs"></div></div>
+    <div class="sec dreamonly" id="waveSec"><div class="lab">Remembered at <span class="hint">which waking this dream came from</span></div><div class="chips" id="waveCh"></div></div>
+    <div class="sec dreamonly dact"><button class="btn ghost xs" type="button" id="dAdd2">+ Another dream this night</button><button class="btn ghost xs" type="button" id="dRm">Remove this dream</button></div>
+    <div class="nightbar dreamonly"><span>The night</span><small>shared by every dream above</small></div>
+    <div class="sec dreamonly" style="border-top:0"><label for="msg">Message <span class="hint">a lesson or sign, optional</span></label><input id="msg" class="field" maxlength="280" placeholder="One line" autocapitalize="sentences" enterkeyhint="done"></div>
+    <div class="sec dreamonly"><div class="lab">Precognition <span class="hint">lock it as a possible prediction</span></div><div class="chips" id="pcToggle"></div>
+      <div id="pcBox" style="display:none"><p class="note" id="pcLock"></p>
+        <div class="lab" style="margin-top:12px">Did it happen?</div><div class="chips" id="pcStat"></div>
+        <div class="pair" style="margin-top:12px"><label>When it happened<input type="date" id="pcDate" class="datein"></label></div>
+        <label class="lab" style="margin-top:12px" for="pcNote">What happened</label><input id="pcNote" class="field" maxlength="400" placeholder="Describe the event">
+        <details id="pcOrig"><summary>Locked wording</summary><p id="pcOrigTxt"></p></details></div></div>
+    <div class="sec dreamonly"><div class="lab">Dreams remembered <span class="hint">including ones not written down</span></div><div class="stepper"><button id="cMinus" aria-label="Fewer">−</button><output id="cOut">1</output><button id="cPlus" aria-label="More">+</button></div></div>
+    <div class="sec"><div class="lab"><span id="wakeLab">Feeling on waking</span><span class="rwt" id="w1tBox" style="display:none"><input type="time" id="w1t" class="datein" aria-label="Time of 1st waking"></span></div><div class="chips" id="wakes"></div>
+      <div id="rewakes"></div>
+      <button class="btn ghost sm" type="button" id="addWake" style="margin-top:12px">+ Fell back asleep and woke later</button>
+      <p class="note" id="wakeNote" style="margin:8px 0 0">For dozing off again in the morning and waking more than once. Getting up in the night and going back to bed on purpose is WBTB, under More.</p></div>
+    <div class="sec"><label for="wakeDate">Night of <span class="hint">date you woke up</span></label><input type="date" id="wakeDate" class="datein"></div>
+    <details class="more" id="more">
+      <summary><b>More</b><span id="moreSum">Sleep setup</span></summary>
+      <div class="sub" style="margin-top:0">Sleep</div>
+      <div class="sec" style="border-top:0"><button class="btn ghost xs" id="bSame">Same setup as last entry</button></div>
+      <div class="sec"><div class="pair"><label>Went to bed<input type="time" id="bed" class="datein"></label><label>Got up<input type="time" id="wokeAt" class="datein"></label></div><p class="note" id="slept"></p></div>
+      <div class="sec"><div class="lab">Woke up by</div><div class="chips" id="wokeBy"></div></div>
+      <div class="sec"><div class="lab">Times woke in the night</div><div class="chips" id="awake"></div></div>
+      <div class="sec"><div class="lab">Sleep quality</div><div class="scale" id="qual" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div><div class="scale-lab" id="qualLab"></div></div>
+      <div class="sec"><div class="lab">Intention</div><div class="chips" id="ints"></div></div>
+      <div class="sec"><div class="lab">Before falling asleep <span class="hint">pick all you did</span></div><div class="chips" id="preps"></div></div>
+      <div class="sec"><div class="lab">Woke in the night and went back to bed <span class="hint">WBTB</span></div><div class="chips" id="wbtb"></div></div>
+      <div class="sec"><div class="lab">Sleeping position</div><div class="chips" id="pos"></div></div>
+      <div class="sub">Evening before</div>
+      <div class="sec" style="border-top:0"><div class="lab">Had any of these <span class="hint">they change REM sleep</span></div><div class="chips" id="eve"></div></div>
+      <div class="sub dreamonly">After waking</div>
+      <div class="sec dreamonly" style="border-top:0"><div class="lab">Time before writing</div><div class="chips" id="delay"></div></div>
+      <div class="sec dreamonly"><div class="lab">Scrolled social media first</div><div class="chips" id="phone"></div></div>
+      <div class="sub">Day before</div>
+      <div class="sec" style="border-top:0"><div class="lab">Stress level</div><div class="scale" id="stress" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div><div class="scale-lab" id="stressLab"></div></div>
+      <div class="sec dreamonly"><div class="lab">Something from that day appeared in the dream</div><div class="chips" id="resid"></div></div>
+    </details>
+    <div class="times" id="edTimes"></div>
+    <div id="delRow" style="display:none;padding-top:6px"><button class="btn danger sm" id="bDel">Delete entry</button></div>
+  </div>
+  <div class="foot"><div class="in"><button class="btn" id="bSave">Save</button></div></div>
+</section>
+
+<section class="sheet" id="all" aria-label="All entries">
+  <div class="wrap">
+    <div class="bar"><h2>All entries</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <div class="search on" id="searchBox"><input id="q" type="search" placeholder="Search words in your dreams" autocomplete="off" enterkeyhint="search" aria-label="Search words in your dreams"><output id="qInfo"></output></div>
+    <details class="more filt" id="filt">
+      <summary><b>Filters</b><span id="filtSum">None</span></summary>
+      <div class="sec" style="border-top:0"><div class="lab">Show</div><div class="seg" id="fShow"></div></div>
+      <div class="sec"><div class="lab">Type <span class="hint">any of these</span></div><div class="chips" id="fKind"></div></div>
+      <div class="sec"><div class="lab">Lucidity</div><div class="seg" id="fLuc"></div></div>
+      <div class="sec"><label for="fEmo">Emotion</label><select id="fEmo" class="field"></select></div>
+      <div class="sec"><label for="fCode">Content <span class="hint">automatic coding</span></label><select id="fCode" class="field"></select></div>
+      <div class="sec" id="fPplSec"><label for="fPpl">Person</label><select id="fPpl" class="field"></select></div>
+      <div class="sec" id="fPlcSec"><label for="fPlc">Place</label><select id="fPlc" class="field"></select></div>
+      <div class="sec"><div class="lab">Intention <span class="hint">any of these</span></div><div class="chips" id="fInt"></div></div>
+      <div class="sec"><div class="lab">Only entries with</div><div class="chips" id="fHas"></div></div>
+      <div class="sec"><div class="lab">Period <span class="hint">night of</span></div><div class="seg" id="fPer"></div>
+        <div id="fCustom" style="display:none;margin-top:10px;gap:8px;flex-wrap:wrap"><input type="date" id="fFrom" class="datein" aria-label="From"><input type="date" id="fTo" class="datein" aria-label="To"></div></div>
+      <div class="sec"><div class="lab">Order</div><div class="seg" id="fSort"></div></div>
+      <div class="sec"><button class="btn ghost sm" id="fReset">Clear filters</button></div>
+    </details>
+    <div id="allList"></div>
+  </div>
+</section>
+
+<section class="sheet" id="book" aria-label="Messages">
+  <div class="wrap">
+    <div class="bar"><h2>Messages</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <div id="bookBody"></div>
+  </div>
+</section>
+
+<section class="sheet" id="pre" aria-label="Precognition">
+  <div class="wrap">
+    <div class="bar"><h2>Precognition</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <div id="preBody"></div>
+  </div>
+</section>
+
+<section class="sheet" id="stats" aria-label="Patterns">
+  <div class="wrap">
+    <div class="bar"><h2>Patterns</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <div id="statBody"></div>
+  </div>
+</section>
+
+<section class="sheet" id="exp" aria-label="Export and settings">
+  <div class="wrap">
+    <div class="bar"><h2>Export &amp; settings</h2><button class="ib" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <div class="sec" style="border-top:0"><div class="lab">Format</div><div class="seg" id="fmt"></div><p class="note" id="fmtNote"></p></div>
+    <div class="sec"><div class="lab">Range</div><div class="seg" id="rng"></div>
+      <div id="custom" style="display:none;margin-top:10px;gap:8px;flex-wrap:wrap"><input type="date" id="from" class="datein" aria-label="From"><input type="date" id="to" class="datein" aria-label="To"></div></div>
+    <div class="sec"><div class="lab">Include</div><div class="seg" id="inc"></div></div>
+    <div class="sec"><div class="lab">Ready <span class="hint" id="expCount"></span></div>
+      <div class="seg"><button class="btn sm" id="bDl">Save / share file</button><button class="btn ghost sm" id="bCopy">Copy</button></div>
+      <p class="note" id="lastBackup"></p>
+      <textarea class="copybox" id="copybox" readonly aria-label="Export text"></textarea></div>
+    <div class="sec"><div class="lab">Import <span class="hint">backup or another journal's JSON</span></div>
+      <label class="btn ghost sm filebtn">Choose file<input type="file" id="fileIn" accept=".json,application/json"></label>
+      <p class="note" id="impNote"></p></div>
+    <div class="sec"><div class="lab">Theme <span class="hint" id="thName"></span></div><div class="themes" id="themes" role="group" aria-label="Theme"></div><p class="note" style="margin-top:10px">Saved on this phone. The home-screen icon stays the same in every theme.</p></div>
+    <div class="sec"><div class="lab">Dim at night <span class="hint" id="dimNote"></span></div><div class="seg seg3" id="dimSeg"><button data-v="auto">Auto</button><button data-v="on">Always</button><button data-v="off">Off</button></div><p class="note" style="margin-top:8px">Softens the bright colour blocks so they don't glare when you write in the dark. Auto: 21:00 to 08:00.</p></div>
+    <div class="sec"><div class="lab">Storage</div><p class="note" id="storeNote" style="margin:0"></p></div>
+  </div>
+</section>
+
+<div class="dlg" id="dlg"><div class="box"><p id="dlgText"></p><div class="in"><button class="btn ghost sm" id="dlgNo">Cancel</button><button class="btn sm" id="dlgYes" style="flex:1">Delete</button></div></div></div>
+<div class="story" id="story" role="dialog" aria-label="Insight"><div class="sbars" id="storyBars"></div><div class="scard" id="storyCard"></div><div class="sact"><button class="btn sm" id="storyShare">Share to Stories</button><button class="btn ghost sm" id="storyClose">Close</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KINDS=[["dream","Dream","D"],["astral","Astral travel","A"],["timeline","Timeline jump","T"],["shift","Reality shift","S"],["hypna","Hypnagogia","H"],["hypnop","Hypnopompia","P"]];
+const LUC=["Not lucid","Flicker of awareness","Suspected a dream","Lucid","Lucid with control","Fully lucid"];
+const LUCS=["None","Flicker","Suspected","Lucid","Control","Full"];
+const CLA=["Fragments","Hazy","Clear","Vivid","Hyperreal"];
+const EGROUPS=[["Uplifted",[["euphoria","Euphoria","#fff23a"],["excite","Excitement","#ff6a1f"],["love","Love","#ff8cc3"],["arousal","Sexual arousal","#e3127a"],["silly","Silly","#ffab73"],["proud","Proud","#e8a317"],["joy","Joy","#ffc21a"],["awe","Awe","#b4ff2e"]]],["Calm and curious",[["peace","Peace","#4dfcc0"],["dejavu","Déjà vu","#9fe8ff"],["curious","Curiosity","#29c4ff"],["nostalgia","Nostalgia","#c58cff"],["longing","Longing","#8fa6ff"]]],["Flat",[["confused","Confusion","#dccca6"],["neutral","Neutral","#a8a194"],["numb","Numbness","#7f8fa3"]]],["Heavy",[["sad","Sadness","#3b63ff"],["fear","Fear","#9540ff"],["guilt","Guilt","#9a5a86"],["anxious","Anxiety","#ff55cf"],["irritation","Irritation","#ff6a4a"],["anger","Anger","#ff2414"],["shame","Shame","#d08a6e"],["disgust","Disgust","#8fb11a"]]]];
+const EMOS=EGROUPS.flatMap(g=>g[1]);
+const DURS=[["flash","Flash","seconds"],["short","Short","minutes"],["medium","Medium","about an hour"],["long","Long","hours"],["epic","Epic","days or more"]];
+const WAKES=[["refreshed","Refreshed"],["energised","Energised"],["calm","Calm"],["neutral","Neutral"],["groggy","Groggy"],["heavy","Heavy"],["anxious","Anxious"],["emotional","Emotional"],["inspired","Inspired"],["sad","Sad"]];
+const INTS=[["none","No intention"],["astral","Astral travel"],["lucid","Lucid dream"],["shift","Reality shifting"],["knowledge","New knowledge"]];
+const PREPS=[["none","No preparation"],["guided","Guided meditation"],["subliminal","Subliminals"],["theta","Theta waves"],["binaural","Binaural beats"],["counting","Counting"],["visual","Visualising"],["forced","Forced sensations"],["meditation","Meditation"],["affirm","Affirmations"],["music","Music"],["breathwork","Breathwork"],["psychedelics","Psychedelics"]];
+const WBTB=[["yes","Yes"],["no","No"]];
+const WOKEBY=[["natural","Naturally"],["alarm","Alarm"],["noise","Noise or someone"]];
+const AWAKE=[["0","0"],["1","1"],["2","2"],["3","3"],["4","4+"]];
+const EVENING=[["nothing","Nothing"],["alcohol","Alcohol"],["cannabis","Cannabis"],["caffeine","Caffeine after 2pm"],["supplement","Melatonin or supplement"],["medication","Medication"]];
+const DELAY=[["now","Right away"],["5","Under 5 min"],["15","5–15 min"],["60","15–60 min"],["more","Over an hour"]];
+const PHASES=["New moon","Waxing crescent","First quarter","Waxing gibbous","Full moon","Waning gibbous","Last quarter","Waning crescent"];
+const SEASONS=["Winter","Spring","Summer","Autumn"];
+const PCSTAT=[["waiting","Waiting","#a8a194"],["true","Came true","#4dfcc0"],["partly","Partly","#ffc21a"],["no","Didn't happen","#ff8cc3"]];
+const QUAL=["Very poor","Poor","Okay","Good","Very good"],STRESS=["Calm","Mild","Moderate","High","Very high"],BIZ=["Realistic","Slightly odd","Odd","Very bizarre","Impossible"];
+const POS=[["back","Back"],["left","Left side"],["right","Right side"],["stomach","Stomach"],["mixed","Changed a lot"]];
+const TRIG=[["false","False awakening"],["check","Reality check"],["odd","Noticed something odd"],["bathroom","Bathroom habit"],["wild","Fell asleep consciously"],["knew","Just knew"]];
+const MARKS=[["recurring","Recurring place"],["falseaw","False awakening"],["paralysis","Sleep paralysis"],["vibration","Vibrations or energy"],["outside","Saw body or room from outside"],["flying","Flying"]];
+const BEINGS=[["supportive","Supportive"],["neutral","Neutral"],["hostile","Hostile"]];
+const BCOLS=[["white","White","#f4f1ea"],["gold","Gold","#ffc21a"],["turquoise","Turquoise","#2ee6d6"],["violet","Violet","#9540ff"],["blue","Blue","#3b63ff"],["green","Green","#5ee82e"],["red","Red","#ff2414"],["black","Black","#3a3733"],["grey","Grey","#a8a194"]];
+const map=l=>Object.fromEntries(l.map(x=>[x[0],x[1]]));
+const EC=Object.fromEntries(EMOS.map(e=>[e[0],e[2]]));
+const N={kinds:map(KINDS),emotions:map(EMOS),duration:map(DURS),waking:map(WAKES),intention:map(INTS),prep:map(PREPS),position:map(POS),wokeBy:map(WOKEBY),evening:map(EVENING),delay:map(DELAY),trigger:map(TRIG),markers:map(MARKS),beings:map(BEINGS),beingColours:map(BCOLS)};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const isoLocal=d=>{const o=-d.getTimezoneOffset(),s=o>=0?"+":"-",a=Math.abs(o);return ymd(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())+s+pad(Math.floor(a/60))+":"+pad(a%60)};
+const fmtDay=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const fmtTime=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+const parseDay=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ms=s=>{const t=Date.parse(s||"");return isNaN(t)?0:t};
+const newer=(a,b)=>ms(a)>ms(b);
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const lastUp=e=>e.wakeTime||[...(e.rewakes||[])].reverse().map(r=>r.time).find(Boolean)||"";
+const sleepMin=e=>{const up=lastUp(e);if(!e.bedtime||!up)return null;const t=x=>{const [h,m]=x.split(":").map(Number);return h*60+m};const d=(t(up)-t(e.bedtime)+1440)%1440;return d||null};
+const ord=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
+const wakeChain=e=>{const w=[e.waking,...(e.rewakes||[]).map(r=>r.feeling)];return w.length>1&&w.some(Boolean)?w.map(k=>k?N.waking[k].toLowerCase():"?").join(" → "):""};
+const SYN=29.530588853,NEWREF=Date.UTC(2000,0,6,18,14);
+function moonOf(wake){const d=parseDay(wake);d.setHours(3);const age=(((d.getTime()-NEWREF)/864e5)%SYN+SYN)%SYN,f=age/SYN;return {age:Math.round(age*10)/10,f,illum:Math.round((1-Math.cos(2*Math.PI*f))/2*100),phase:PHASES[Math.floor(f*8+.5)%8]}}
+function seasonOf(wake){const m=+wake.slice(5,7);return m===12||m<=2?"Winter":m<=5?"Spring":m<=8?"Summer":"Autumn"}
+function moonSVG(f,s=14){const r=s/2-1,c=s/2,k=Math.cos(2*Math.PI*f),rx=Math.max(.01,Math.abs(k)*r),wax=f<.5;const ts=wax?(k>0?0:1):(k>0?1:0);
+  return `<svg class="moon" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="rgba(7,6,6,.82)"/><path d="M${c},${c-r} A${r},${r} 0 0 ${wax?1:0} ${c},${c+r} A${rx},${r} 0 0 ${ts} ${c},${c-r}Z" fill="#fff8ea"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" stroke-width="1"/></svg>`}
+async function sha(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return ""}}
+const hm=m=>Math.floor(m/60)+" h "+pad(m%60)+" min";
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* a night (entry) holds dream 1 at the top level and any further dreams in .more */
+const DREAMF=["text","kinds","lucidity","insight","control","wakingMemory","clarity","bizarre","emotions","emoInt","people","places","duration","lucidq","wave"];
+const pickDream=src=>{const o={};for(const k of DREAMF)o[k]=clone(src[k]===undefined?DEF[k]:src[k]);return o};
+const dreamsOf=e=>e.noRecall?[]:[pickDream(e),...(e.more||[]).map(d=>Object.assign({},d))];
+const dreamEmpty=d=>!(d.text||"").trim()&&!d.kinds.length&&!d.emotions.length&&d.lucidity==null&&d.clarity==null&&d.bizarre==null&&!d.people.length&&!d.places.length&&!d.duration&&!Object.keys(d.lucidq||{}).length;
+const nightText=e=>dreamsOf(e).map(d=>(d.text||"").trim()).filter(Boolean).join("\n\n");
+const nightLuc=e=>{const v=dreamsOf(e).map(d=>d.lucidity).filter(x=>x!=null);return v.length?Math.max(...v):null};
+const nightUnion=(e,k)=>{const out=[];for(const d of dreamsOf(e))for(const x of d[k]||[])if(!out.includes(x))out.push(x);return out};
+const DEF={text:"",message:"",noRecall:false,kinds:[],lucidity:null,insight:null,control:null,wakingMemory:null,clarity:null,bizarre:null,emotions:[],duration:null,count:1,waking:null,firstWake:"",rewakes:[],bedtime:"",wakeTime:"",wokeBy:null,awakenings:null,quality:null,intention:[],prep:[],wbtb:null,position:null,evening:[],delay:null,socialFirst:null,phoneFirst:null,stress:null,residue:null,precog:null,people:[],places:[],emoInt:{},lucidq:{},wave:null,more:[]};
+const norm=e=>{const o=Object.assign(clone(DEF),e);o.wave=Number.isInteger(o.wave)&&o.wave>=0&&o.wave<7?o.wave:null;o.more=Array.isArray(o.more)?o.more.filter(d=>d&&typeof d==="object").slice(0,20).map(d=>pickDream(norm(Object.assign({},d,{more:[]})))):[];for(const k of ["kinds","emotions","intention","prep","evening","markers","beings","beingColours","people","places"])if(!Array.isArray(o[k]))o[k]=[];o.people=o.people.filter(x=>typeof x==="string");o.rewakes=(Array.isArray(o.rewakes)?o.rewakes:[]).filter(r=>r&&typeof r==="object").map(r=>({time:typeof r.time==="string"?r.time:"",feeling:typeof r.feeling==="string"?r.feeling:null})).slice(0,6);if(typeof o.firstWake!=="string")o.firstWake="";{const ei={};if(o.emoInt&&typeof o.emoInt==="object")for(const k in o.emoInt)if([1,2,3].includes(o.emoInt[k]))ei[k]=o.emoInt[k];o.emoInt=ei;const lq={};if(o.lucidq&&typeof o.lucidq==="object")for(const k in o.lucidq){const v=o.lucidq[k];if(+k>=1&&+k<=28&&Number.isInteger(v)&&v>=0&&v<=5)lq[+k]=v}o.lucidq=lq}o.places=o.places.filter(x=>typeof x==="string");if(!o.count)o.count=1;return o};
+
+/* storage: localStorage for an instant start, plus an IndexedDB copy that survives localStorage size limits and damage */
+let lsBroken=false;
+function loadLS(){let raw=null;try{raw=localStorage.getItem("nightlog.entries")}catch(e){return {}}
+  if(raw==null)return {};try{const v=JSON.parse(raw);if(v&&typeof v==="object"&&!Array.isArray(v))return v}catch(e){}
+  lsBroken=true;try{localStorage.setItem("nightlog.entries.unreadable-"+Date.now(),raw)}catch(e){}return {}}
+let entries=loadLS();
+for(const k in entries)entries[k]=norm(entries[k]);
+let lsOk=store.set("nightlog.probe",1),idbOk=null;
+const IDB={p:null,open(){return this.p||(this.p=new Promise(r=>{try{const q=indexedDB.open("nightlog",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>{const db=q.result;db.onversionchange=()=>db.close();r(db)};q.onerror=q.onblocked=()=>r(null)}catch(e){r(null)}}))},
+  async get(k){const db=await this.open();if(!db)return undefined;return new Promise(r=>{try{const q=db.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)}catch(e){r(undefined)}})},
+  async set(k,v){const db=await this.open();if(!db)return false;return new Promise(r=>{try{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch(e){r(false)}})}};
+const saveOk=()=>lsOk||idbOk===true;
+let idbChain=Promise.resolve(true);
+function mergeIn(src){let n=0;for(const id in src){const r=src[id];if(!r||typeof r!=="object"||typeof r.id!=="string")continue;const l=entries[id];if(!l||newer(r.updatedAt,l.updatedAt)){entries[id]=norm(clone(r));n++}}return n}
+async function restoreIDB(){
+  const saved=await IDB.get("entries");const had=live().length;
+  if(saved&&typeof saved==="object"){const n=mergeIn(saved);
+    let behind=false;for(const id in entries)if(!saved[id]||newer(entries[id].updatedAt,saved[id].updatedAt)){behind=true;break}
+    if(n){lsOk=store.set("nightlog.entries",entries);render();if(lsBroken||!had)toast(`Recovered ${plural(live().length-had,"entry").replace("entrys","entries")} from backup storage`)}
+    if(behind||n)idbOk=await IDB.set("entries",entries);else idbOk=true}
+  else idbOk=await IDB.set("entries",entries);
+  const sl=await IDB.get("lib");if(sl&&mergeLib(sl))store.set("nightlog.lib",lib);if(!sl||lib.people.length+lib.places.length)IDB.set("lib",lib);
+  if(status.m)status(status.m)}
+/* people & places: saved quick picks; entries store the names themselves */
+const cleanName=v=>String(v||"").replace(/\s+/g," ").trim().slice(0,40);
+const fkey=v=>fold(String(v||"")).out.trim();
+const dedupe=a=>a.filter((n,i)=>a.findIndex(m=>fkey(m)===fkey(n))===i);
+function fixLib(l){l=l&&typeof l==="object"?l:{};if(!l.hidden||typeof l.hidden!=="object")l.hidden={};for(const k of ["people","places"]){l[k]=dedupe((Array.isArray(l[k])?l[k]:[]).map(cleanName).filter(Boolean));l.hidden[k]=(Array.isArray(l.hidden[k])?l.hidden[k]:[]).map(cleanName).filter(Boolean)}return l}
+let lib=fixLib(store.get("nightlog.lib",null));
+function saveLib(){store.set("nightlog.lib",lib);idbChain=idbChain.then(()=>IDB.set("lib",lib))}
+function mergeLib(o){o=fixLib(o);let ch=false;for(const k of ["people","places"])for(const n of o.hidden[k])if(!lib[k].some(m=>fkey(m)===fkey(n))&&!lib.hidden[k].some(m=>fkey(m)===fkey(n))){lib.hidden[k].push(n);ch=true}
+  for(const k of ["people","places"])for(const n of o[k])if(!lib[k].some(m=>fkey(m)===fkey(n))&&!lib.hidden[k].some(m=>fkey(m)===fkey(n))){lib[k].push(n);ch=true}return ch}
+function usedNames(kind){const c={},nm={};for(const e of live())for(const n of nightUnion(e,kind)){const k=fkey(n);if(!k)continue;nm[k]=nm[k]||n;c[k]=(c[k]||0)+1}return {c,nm}}
+function libList(kind){const {c,nm}=usedNames(kind),seen=Object.assign({},nm);for(const n of lib[kind]){const k=fkey(n);if(k&&!seen[k])seen[k]=n}
+  const hid=new Set(lib.hidden[kind].map(fkey));return Object.keys(seen).filter(k=>!hid.has(k)).sort((a,b)=>(c[b]||0)-(c[a]||0)||seen[a].localeCompare(seen[b])).map(k=>[seen[k],c[k]||0])}
+function libAdd(kind,v){const name=cleanName(v);if(!name)return null;const k=fkey(name);lib.hidden[kind]=lib.hidden[kind].filter(n=>fkey(n)!==k);
+  const ex=libList(kind).find(([n])=>fkey(n)===k);if(!ex&&!lib[kind].some(n=>fkey(n)===k))lib[kind].push(name);saveLib();return ex?ex[0]:name}
+function libHide(kind,name){const k=fkey(name);lib[kind]=lib[kind].filter(n=>fkey(n)!==k);if(!lib.hidden[kind].some(n=>fkey(n)===k))lib.hidden[kind].push(name);saveLib()}
+function libRename(kind,from,v){const to=cleanName(v),kf=fkey(from);if(!to||to===from)return 0;const now=isoLocal(new Date()),ids=[];
+  lib[kind]=dedupe([...lib[kind].map(n=>fkey(n)===kf?to:n),to]);lib.hidden[kind]=lib.hidden[kind].filter(n=>fkey(n)!==fkey(to));
+  for(const e of Object.values(entries)){if(e.deleted)continue;let hit=false;for(const d of [e,...(e.more||[])]){if((d[kind]||[]).some(n=>fkey(n)===kf)){d[kind]=dedupe(d[kind].map(n=>fkey(n)===kf?to:n));hit=true}}if(hit){e.updatedAt=now;ids.push(e.id)}}
+  for(const d of dz)if(d[kind])d[kind]=dedupe(d[kind].map(n=>fkey(n)===kf?to:n));
+  if(ed&&ed[kind]){ed[kind]=dedupe(ed[kind].map(n=>fkey(n)===kf?to:n));if(edId&&ids.includes(edId))ed.updatedAt=now}
+  saveLib();if(ids.length){persist();ids.forEach(push);render()}return ids.length}
+window.addEventListener("storage",e=>{if(e.key==="nightlog.lib"&&e.newValue){try{lib=fixLib(JSON.parse(e.newValue))}catch(err){}return}if(e.key!=="nightlog.entries"||!e.newValue)return;try{if(mergeIn(JSON.parse(e.newValue))){render();idbChain=idbChain.then(()=>IDB.set("entries",entries))}}catch(err){}});
+const live=()=>Object.values(entries).filter(e=>!e.deleted).sort((a,b)=>ms(b.createdAt)-ms(a.createdAt));
+function persist(){lsOk=store.set("nightlog.entries",entries);idbChain=idbChain.then(()=>IDB.set("entries",entries)).then(ok=>{idbOk=ok;if(!ok&&!lsOk)toast("Couldn't save on this phone. Export a copy now");if(status.m)status(status.m);return ok||lsOk});return idbChain}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)}
+
+function wash(em){
+  const cs=(em||[]).slice(0,4).map(k=>EC[k]).filter(Boolean);
+  if(!cs.length) return "linear-gradient(100deg,#d6cfc1,#bfb7a7)";
+  const L=c=>`color-mix(in oklab, ${c} 88%, #f6f0e4)`;
+  /* mirrored so the band can drift across a double-width gradient without a seam */
+  const st=cs.length===1?[[L(cs[0]),0],[`color-mix(in oklab, ${cs[0]} 60%, #f6f0e4)`,100]]:cs.map((c,i)=>[L(c),Math.round(i/(cs.length-1)*100)]);
+  const all=st.map(([c,q])=>c+" "+q/2+"%").concat(st.slice(0,-1).reverse().map(([c,q])=>c+" "+(100-q/2)+"%"));
+  return `linear-gradient(in oklab 90deg,${all.join(",")})`;
+}
+
+/* search */
+function fold(s){let out="",m=[];for(let i=0;i<s.length;i++){const f=s[i].normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();for(const ch of f){out+=ch;m.push(i)}}return {out,map:m}}
+const terms=q=>fold(q).out.split(/\s+/).filter(Boolean);
+/* ---- science add-ons: content coding, LuCiD, intervals ---- */
+const CODES=[
+ ["family","Family","mama* mamk* mamin* matk* otec otca otcom otcovi tato tata tatk* ocin* ocko ocka ockom brat brata bratom bratovi bratia bratov bracha sestr* babk* babi babka dedo deda dedko* dedk* rodin* rodic* mother* mom mum mommy dad daddy father* brother* sister* grandma* grandpa* grandmother* grandfather* family parents"],
+ ["friends","Friends","kamarat* kamos* priatel* frajer* spoluziak* spoluziac* friend* girlfriend* boyfriend* buddy classmate*"],
+ ["strangers","Strangers","neznam* cudz* niekto stranger* unknown someone somebody"],
+ ["animals","Animals","pes psa psy psom psik* mack* macic* kocur* kon kona kone konik* vtak* zviera* zvierat* hada hady hadov hadom pavuk* vlk vlka vlky ryb* mys mysi potkan* hmyz* chrob* dog* cat cats kitten* horse* snake* bird* animal* spider* wolf wolves fish rat rats insect*"],
+ ["beings","Beings and creatures","bytost* entit* mimozem* alien* ufo duch ducha duchov duchom demon* anjel* drak* priser* tien tiene tienom monster* ghost* angel* dragon* creature* entity shadow*"],
+ ["aggression","Aggression","bil bila bili bije bijem udri* udrel* zabi* zabil* zabij* vrazd* utok* utoc* napadol* napadla* napadli* hadk* hadal* kric* zbran* pistol* strel* noz noza nozom krv* bitk* fight* hit hits hitting kill* attack* argu* shout* yell* gun* shoot* knife knives blood* punch* murder*"],
+ ["friendliness","Friendliness","objal* objim* objat* pomoh* pomah* pomoc* darcek* daroval* usmial* usmiala* usmev* utesov* hug* help* gift* kindly comfort* smiled"],
+ ["sexuality","Sexuality","sex* nahy naha nahi nahe nahu bozk* bozkav* pobozk* milov* vzrus* naked nude kiss* arous* erotic*"],
+ ["misfortune","Misfortune","stratil* strata choro* chory chora zranen* nehod* umrel* zomrel* mrtv* havari* zhorel* pokazil* lost lose injur* accident* sick* broke* crash*"],
+ ["success","Success","vyhral* podaril* uspel* uspech* zvladol* zvladla* win won winning succeed* success* managed achiev*"],
+ ["indoor","Indoor setting","dom doma domov* dome domu izb* bytu skol* tried* kuchyn* zachod* chodb* budov* obchod* nemocnic* hotel* house* home room* kitchen* toilet* bathroom* hall* building* shop* store* hospital* apartment* flat"],
+ ["outdoor","Outdoor setting","les lese lesa lesom lesy ulic* mest* park* hory horach prirod* vonku zahrad* obloh* plaz* ocean* forest* beach* street* city cities mountain* outside outdoors garden* nature field* sky"],
+ ["flying","Flying","lieta* letel* letela* letim* vzlet* vznas* plachti* fly flies flying flew float* levitat*"],
+ ["falling","Falling","padal* padam* padol padla spadol* spadl* falling fell fall"],
+ ["chase","Chase or escape","nahan* prenasled* utek* utiek* uteka* chase* chasing escape* pursu*"],
+ ["water","Water","vod* riek* jazer* bazen* ocean* plav* mori morom mora morach water* sea river* lake* pool* swim*"],
+ ["death","Death","smrt* mrtv* umr* zomr* pohreb* death* dead die died dying funeral* corpse*"],
+ ["school","School and exams","skol* skusk* ucitel* trieda triedy exam* school* teacher* lesson* homework university* univerzit* fakult*"],
+ ["vehicles","Vehicles","aut* vlak* autobus* lietadl* elektrick* metro bicyk* car cars train* bus buses plane* airplane* driving bike*"],
+ ["tech","Phones and screens","mobil* telefon* pocitac* notebook* internet* discord* instagram* tiktok* youtube* phone* computer* laptop* screen*"],
+ ["spiritual","Spiritual","boh boha bohom bozsk* energi* vibrac* astral* portal* meditac* cakr* duchovn* dusa duse dusu god gods energy vibration* meditat* chakra* spiritual* soul*"],
+ ["lucidcue","Lucidity cues","uvedomil* uvedomila* uvedomuj* snival* snivam* sen sne snu snoch lucid* dreaming realiz* realis* aware*"]];
+const CODEX=CODES.map(([k,l,w])=>{const ex=new Set(),pre=[];for(const t of w.split(" "))t.endsWith("*")?pre.push(t.slice(0,-1)):ex.add(t);return [k,l,ex,pre]});
+function codeText(text){const out={};if(!text)return out;const toks=fold(text).out.split(/[^a-z0-9]+/).filter(Boolean);
+  for(const [k,,ex,pre] of CODEX){let n=0;for(const t of toks)if(ex.has(t)||pre.some(p=>t.startsWith(p)))n++;if(n)out[k]=n}return out}
+const codesLine=e=>{const c=codeText(e.text);return CODES.filter(([k])=>c[k]).map(([k,l])=>`${l.toLowerCase()} ${c[k]}`).join(" · ")};
+/* LuCiD scale (Voss, Schermelleh-Engel, Windt, Frenzel & Hobson, 2013) */
+const LQ=["While dreaming, I was aware of the fact that the things I was experiencing in the dream were not real.",
+ "While dreaming, I was able to remember my intention to do certain things in the dream.",
+ "While dreaming, I was aware that the self I experienced in my dream wasn't the same as my waking self.",
+ "In my dream, I was able to manipulate or control other dream characters in a way that would be impossible in waking.",
+ "While dreaming, I thought about other dream characters.",
+ "While dreaming I was able to successfully perform supernatural actions (like flying or passing through walls).",
+ "The emotions I experienced in my dream were exactly the same as those I would experience in such a situation during wakefulness.",
+ "While dreaming, I was aware of the fact that the body I experienced in the dream did not correspond to my real sleeping body.",
+ "I was very certain that the things I was experiencing in my dream wouldn't have any consequences on the real world.",
+ "While dreaming I was able to successfully control or change the dream environment in a way that would be impossible during wakefulness.",
+ "While dreaming, I saw myself from outside.",
+ "While dreaming, I often thought about my own actions.",
+ "While dreaming, I had the feeling that I had forgotten something important.",
+ "While dreaming, I was able to change or move objects (not persons) in a way that would be impossible in waking.",
+ "While dreaming I was not myself but a completely different person.",
+ "While dreaming, I often asked myself whether I was dreaming.",
+ "The thoughts I had in my dream were exactly the same as I would have in a similar situation during wakefulness.",
+ "While dreaming, I had the feeling that I could remember my waking life.",
+ "While dreaming, I was aware of the fact that other dream characters in my dream were not real.",
+ "Most things that happened in my dream could have also happened during wakefulness.",
+ "I watched the dream from the outside, as if on a screen.",
+ "While dreaming, I often thought about the things I was experiencing.",
+ "I was able to influence the story line of my dreams at will.",
+ "While dreaming, I was able to remember certain plans for the future.",
+ "While dreaming, I felt euphoric/upbeat.",
+ "While dreaming, I had strong negative feelings.",
+ "While dreaming, I had strong positive feelings.",
+ "While dreaming, I felt very anxious."];
+const LF=[["insight","Insight",[1,3,8,9,16,19]],["control","Control",[4,6,10,14,23]],["thought","Thought",[5,12,22]],["realism","Realism",[7,17,20]],["memory","Memory",[2,13,18,24]],["dissociation","Dissociation",[11,15,21]],["negemo","Negative emotion",[26,28]],["posemo","Positive emotion",[25,27]]];
+const lucidScores=e=>{const q=e.lucidq||{},o={};for(const [k,,items] of LF){if(items.every(i=>q[i]!=null))o[k]=items.reduce((s,i)=>s+q[i],0)/items.length}return o};
+const lqDone=e=>Object.keys(e.lucidq||{}).length;
+const LQDAYS=[1,3,5];
+function lqTarget(e,DS){let best=-1,bi=-1;DS.forEach((d,i)=>{if(d.lucidity!=null&&d.lucidity>best){best=d.lucidity;bi=i}});if(best>=1)return {i:bi,why:"lucid"};if(e.wake&&LQDAYS.includes(parseDay(e.wake).getDay())&&DS.length)return {i:0,why:"scheduled"};return {i:-1,why:""}}
+const lqFlat=d=>{const v=Object.values(d.lucidq||{});return v.length>=10&&v.every(x=>x===v[0])};
+const lqSD=d=>{const v=Object.values(d.lucidq||{});if(v.length<2)return "";const m=v.reduce((a,b)=>a+b,0)/v.length;return Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1)).toFixed(2)};
+const INT3=[[1,"mild"],[2,"moderate"],[3,"strong"]];
+/* 95% intervals */
+const MINN=5;
+function wilson(v,n){if(!n)return [0,0];const z=1.96,p=v/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [Math.max(0,c-h)*100,Math.min(1,c+h)*100]}
+function meanCI(xs){const n=xs.length;if(!n)return {m:0,ci:null};const m=xs.reduce((a,b)=>a+b,0)/n;if(n<2)return {m,ci:null};const sd=Math.sqrt(xs.reduce((a,b)=>a+(b-m)**2,0)/(n-1)),t=[0,12.71,4.30,3.18,2.78,2.57,2.45,2.36,2.31,2.26,2.23][n-1]||1.96,h=t*sd/Math.sqrt(n);return {m,ci:[m-h,m+h]}}
+const propRow=(l,v,n)=>{const ci=wilson(v,n);return [l,n?v/n*100:0,n?`${pct(v,n)} · ${n}`:"",undefined,n,ci,`${Math.round(ci[0])}–${Math.round(ci[1])}%`]};
+
+function matches(e,ts){const hay=fold([nightText(e),e.message,e.legacyTitle,...nightUnion(e,"people"),...nightUnion(e,"places")].filter(Boolean).join(" ")).out;return ts.every(t=>hay.includes(t))}
+function hl(text,ts,excerpt){
+  const {out,map:mp}=fold(text);const rs=[];
+  for(const t of ts){let i=0;while((i=out.indexOf(t,i))>-1){rs.push([mp[i],mp[i+t.length-1]+1]);i+=t.length}}
+  rs.sort((a,b)=>a[0]-b[0]);const m=[];for(const r of rs){if(m.length&&r[0]<=m[m.length-1][1])m[m.length-1][1]=Math.max(m[m.length-1][1],r[1]);else m.push(r.slice())}
+  let start=0,end=text.length;
+  if(excerpt&&m.length){start=Math.max(0,m[0][0]-70);end=Math.min(text.length,m[0][0]+260)}
+  let h=start>0?"…":"",p=start;
+  for(const [a,b] of m){if(b<=start||a>=end)continue;const aa=Math.max(a,start),bb=Math.min(b,end);h+=esc(text.slice(p,aa))+"<mark>"+esc(text.slice(aa,bb))+"</mark>";p=bb}
+  return h+esc(text.slice(p,end))+(end<text.length?"…":"");
+}
+
+/* list */
+let query="";
+function listHTML(L,ts,months){
+  const counts={};for(const e of L){const k=e.wake.slice(0,7);counts[k]=(counts[k]||0)+1}
+  let html="",cur="";
+  L.forEach((e,ix)=>{
+    const mk=e.wake.slice(0,7);
+    if(months&&mk!==cur){cur=mk;html+=`<div class="month">${esc(parseDay(e.wake).toLocaleDateString("en-GB",{month:"long",year:"numeric"}))}<small>${counts[mk]}</small></div><div>`}
+    const c=new Date(e.createdAt),wd=parseDay(e.wake);
+    if(e.noRecall){const st=[e.prep.length?names("prep",e.prep).replace(/\|/g,", "):"",e.evening.filter(k=>k!=="nothing").length?names("evening",e.evening.filter(k=>k!=="nothing")).replace(/\|/g,", "):"",(wakeChain(e)?"Woke "+wakeChain(e):e.waking?"Woke "+N.waking[e.waking].toLowerCase():"")].filter(Boolean).join(" · ");
+      html+=`<button class="band nr" data-id="${esc(e.id)}"><div class="row1"><span class="d">${esc(fmtDay(wd))}</span><span class="t">No recall · logged ${esc(fmtTime(c))}</span><span class="mo" style="margin-left:auto">${moonSVG(moonOf(e.wake).f,13)}</span></div>${st?`<div class="meta">${esc(st)}</div>`:""}</button>`;
+      const nx=L[ix+1];if(months&&(!nx||nx.wake.slice(0,7)!==mk))html+="</div>";return}
+    const mo=moonOf(e.wake);const moon=`<span class="mo" title="${mo.phase}, ${mo.illum}% lit">${moonSVG(mo.f,15)}</span>`;
+    const pcb=e.precog?`<span class="pc" title="Possibly precognitive">${e.precog.status==="true"?"Came true":e.precog.status==="partly"?"Partly true":e.precog.status==="no"?"Didn't happen":"Precog"}</span>`:"";
+    const DS=dreamsOf(e),UK=nightUnion(e,"kinds"),UE=nightUnion(e,"emotions"),UP=nightUnion(e,"people"),UL=nightUnion(e,"places"),ML=nightLuc(e),first=DS.find(d=>(d.text||"").trim())||DS[0]||{};
+    const kinds=UK.map(k=>`<i title="${esc(N.kinds[k]||k)}">${esc((KINDS.find(x=>x[0]===k)||["","","?"])[2])}</i>`).join("");
+    const lv=ML==null?"":`<span>Lucidity${DS.length>1?" max":""}<span class="lv">${[1,2,3,4,5].map(i=>`<u class="${i<=ML?"f":""}"></u>`).join("")}</span></span>`;
+    const em=UE.map(k=>N.emotions[k]).filter(Boolean).join(", ");
+    const body=(ts.length?nightText(e):first.text)||e.legacyTitle||"";
+    html+=`<button class="band" data-id="${esc(e.id)}" style="background:${wash(UE)}">
+      <div class="row1"><span class="d">${esc(fmtDay(wd))}</span><span class="t"><span class="lg">logged </span>${esc(fmtTime(c))}${ymd(c)!==e.wake?" · "+esc(fmtDay(c)):""}</span>${moon}<span class="k">${kinds}</span></div>
+      <div class="snip">${ts.length?hl(body,ts,true):esc(body.slice(0,400))}</div>
+      ${e.message?`<div class="msg">${ts.length?hl(e.message,ts,false):esc(e.message)}</div>`:""}
+      <div class="meta">${pcb}${lv}${DS.length===1&&e.clarity?`<span>Clarity ${e.clarity}/5</span>`:""}${e.count>1?`<span>${DS.length>1?`${DS.length} dreams written`+(e.count>DS.length?` of ${e.count}`:""):`${e.count} dreams`}</span>`:""}${em?`<span>${esc(em)}</span>`:""}${UP.length?`<span>With ${esc(UP.join(", "))}</span>`:""}${UL.length?`<span>At ${esc(UL.join(", "))}</span>`:""}${wakeChain(e)?`<span>Woke ${esc(wakeChain(e))}</span>`:""}</div></button>`;
+    const nx=L[ix+1];if(months&&(!nx||nx.wake.slice(0,7)!==mk))html+="</div>";
+  });
+  return html;
+}
+const EMPTY_ALL=`<div class="empty"><b>Nothing logged yet.</b>Tap New entry the moment you wake. Already keep a dream journal elsewhere? Import its JSON export from the download button above.</div>`;
+function render(){
+  updLinks();
+  const all=live();
+  const nd=all.reduce((s,e)=>s+dreamsOf(e).length,0);$("subline").textContent=all.length?`${plural(nd,"dream")} · ${plural(new Set(all.map(e=>e.wake)).size,"night")}`:"Dream journal";
+  const R=all.filter(e=>!e.noRecall).slice(0,3);
+  $("recentH").style.display=R.length?"":"none";
+  $("list").innerHTML=!all.length?EMPTY_ALL:R.length?listHTML(R,[],false):`<div class="empty"><b>No dreams yet.</b>Only no-recall nights so far. They're in All entries.</div>`;
+  $("bAll").style.display=all.length?"":"none";$("allN").textContent=all.length;
+  if($("all").classList.contains("on"))renderAll();
+}
+/* all entries + filters */
+const F={show:"all",kinds:[],luc:"any",emo:"",code:"",person:"",place:"",ints:[],has:[],per:"all",from:"",to:"",sort:"new"},F0=JSON.stringify(F);
+const SHOWS=[["all","All"],["dreams","Dreams"],["norec","No recall"]],LUCF=[["any","Any"],["none","Not lucid"],["some","Some awareness 1+"],["lucid","Lucid 3+"]];
+const HAS=[["message","Message"],["precog","Precognition"],["multi","Several dreams"]],PERS=[["all","All time"],["30","30 days"],["90","90 days"],["year","This year"],["custom","Custom"]],SORTS=[["new","Newest first"],["old","Oldest first"]];
+const activeN=()=>(F.show!=="all")+F.kinds.length+(F.luc!=="any")+(F.emo?1:0)+(F.code?1:0)+(F.person?1:0)+(F.place?1:0)+F.ints.length+F.has.length+(F.per!=="all")+(F.sort!=="new");
+function filtered(){const ts=terms(query),t0=new Date();
+  const L=live().filter(e=>{
+    if(F.show==="dreams"&&e.noRecall||F.show==="norec"&&!e.noRecall)return false;
+    if(F.kinds.length&&!F.kinds.some(k=>nightUnion(e,"kinds").includes(k)))return false;
+    if(F.luc!=="any"){const v=nightLuc(e);if(v==null||F.luc==="none"&&v!==0||F.luc==="some"&&v<1||F.luc==="lucid"&&v<3)return false}
+    if(F.emo&&!nightUnion(e,"emotions").includes(F.emo))return false;
+    if(F.code&&!codeText(nightText(e))[F.code])return false;
+    if(F.person&&!nightUnion(e,"people").some(n=>fkey(n)===fkey(F.person))||F.place&&!nightUnion(e,"places").some(n=>fkey(n)===fkey(F.place)))return false;
+    if(F.ints.length&&!F.ints.some(k=>e.intention.includes(k)))return false;
+    if(F.has.includes("message")&&!e.message||F.has.includes("precog")&&!e.precog||F.has.includes("multi")&&!(e.count>1&&!e.noRecall))return false;
+    if(F.per==="custom"){if(F.from&&e.wake<F.from||F.to&&e.wake>F.to)return false}
+    else if(F.per==="year"){if(e.wake.slice(0,4)!==String(t0.getFullYear()))return false}
+    else if(F.per!=="all"){const d=new Date(t0);d.setDate(d.getDate()-(+F.per));if(e.wake<ymd(d))return false}
+    return !ts.length||matches(e,ts)});
+  if(F.sort==="old")L.reverse();return {L,ts}}
+function paintFilters(){
+  $("fShow").innerHTML=segHTML(SHOWS,F.show);$("fKind").innerHTML=chips(KINDS,F.kinds,true);$("fLuc").innerHTML=segHTML(LUCF,F.luc);
+  $("fInt").innerHTML=chips(INTS.filter(x=>x[0]!=="none"),F.ints,true);$("fHas").innerHTML=chips(HAS,F.has,true);
+  $("fPer").innerHTML=segHTML(PERS,F.per);$("fCustom").style.display=F.per==="custom"?"flex":"none";$("fSort").innerHTML=segHTML(SORTS,F.sort);
+  if(!$("fEmo").options.length)$("fEmo").innerHTML=`<option value="">Any emotion</option>`+EGROUPS.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("")}</optgroup>`).join("");
+  for(const [kind,id,f,lab] of [["people","fPpl","person","Anyone"],["places","fPlc","place","Anywhere"]]){const {c,nm}=usedNames(kind),ks=Object.keys(nm).sort((a,b)=>c[b]-c[a]||nm[a].localeCompare(nm[b]));
+    $(id+"Sec").style.display=ks.length||F[f]?"":"none";$(id).innerHTML=`<option value="">${lab}</option>`+ks.map(k=>`<option value="${esc(nm[k])}">${esc(nm[k])} (${c[k]})</option>`).join("")+(F[f]&&!ks.includes(fkey(F[f]))?`<option value="${esc(F[f])}">${esc(F[f])}</option>`:"");$(id).value=F[f]}
+  if(!$("fCode").options.length)$("fCode").innerHTML=`<option value="">Any content</option>`+CODES.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("");$("fCode").value=F.code;
+  $("fEmo").value=F.emo;$("fFrom").value=F.from;$("fTo").value=F.to;
+  const n=activeN();$("filtSum").textContent=n?`${n} on`:"None";$("fReset").style.display=n?"":"none"}
+function renderAll(){const all=live(),{L,ts}=filtered(),n=activeN();paintFilters();
+  $("allList").classList.toggle("searching",!!ts.length);
+  $("qInfo").textContent=ts.length||n?`${L.length} of ${plural(all.length,"entry").replace("entrys","entries")}${ts.length?` contain “${query.trim()}”`:""}`:plural(all.length,"entry").replace("entrys","entries");
+  $("allList").innerHTML=!all.length?EMPTY_ALL:!L.length?`<div class="empty"><b>Nothing matches.</b>${n?"Try clearing a filter.":"Search checks every word you type, ignoring accents and capitals."}</div>`:listHTML(L,ts,true)}
+function openAll(focus){renderAll();openSheet($("all"));if(focus){try{$("q").focus({preventScroll:true})}catch(e){$("q").focus()}}}
+const fTog=(id,fn)=>{$(id).onclick=e=>{const b=e.target.closest(".chip");if(!b)return;fn(b.dataset.k);renderAll()}};
+fTog("fShow",k=>F.show=k);fTog("fKind",k=>tog(F.kinds,k));fTog("fLuc",k=>F.luc=k);fTog("fInt",k=>tog(F.ints,k));fTog("fHas",k=>tog(F.has,k));fTog("fPer",k=>F.per=k);fTog("fSort",k=>F.sort=k);
+$("fEmo").onchange=()=>{F.emo=$("fEmo").value;renderAll()};$("fCode").onchange=()=>{F.code=$("fCode").value;renderAll()};$("fPpl").onchange=()=>{F.person=$("fPpl").value;renderAll()};$("fPlc").onchange=()=>{F.place=$("fPlc").value;renderAll()};$("fFrom").onchange=()=>{F.from=$("fFrom").value;renderAll()};$("fTo").onchange=()=>{F.to=$("fTo").value;renderAll()};
+$("fReset").onclick=()=>{Object.assign(F,JSON.parse(F0));renderAll()};
+$("bAll").onclick=()=>openAll(false);
+$("list").addEventListener("click",ev=>{const b=ev.target.closest(".band");if(b)openEditor(b.dataset.id)});
+$("allList").addEventListener("click",ev=>{const b=ev.target.closest(".band");if(b)openEditor(b.dataset.id)});
+$("bSearch").onclick=()=>openAll(true);
+$("q").addEventListener("input",()=>{query=$("q").value;renderAll()});
+
+function updLinks(){const L=live();const m=L.filter(e=>e.message).length,pc=L.filter(e=>e.precog).length;$("bookN").textContent=m||"";$("preN").textContent=pc?`${L.filter(e=>e.precog&&e.precog.status==="true").length}/${pc}`:"";}
+/* editor */
+let ed=null,edId=null;
+const blank=()=>Object.assign(clone(DEF),{wake:ymd(new Date()),startedAt:isoLocal(new Date())});
+function chips(list,sel,multi,o={}){return list.map(([k,l,x])=>{const on=multi?sel.includes(k):sel===k;const num=o.num&&on?`<sup>${sel.indexOf(k)+1}</sup>`:"";const sw=o.swatch?'<span class="sw"></span>':"";return `<button class="chip" data-k="${k}" aria-pressed="${on}" ${o.swatch?`style="--c:${x}"`:""}>${sw}${esc(l)}${o.hint&&x?`<small>${esc(x)}</small>`:""}${num}</button>`}).join("")}
+function scaleHTML(vals,cur,base){
+  const max=vals[vals.length-1];
+  return vals.map(i=>{const on=cur!=null&&i<=cur;const sel=cur===i;if(!on)return `<button data-v="${i}" aria-pressed="false">${i}</button>`;
+    const p=Math.round(22+(i/max)*78);const bg=`color-mix(in oklch, ${base} ${p}%, var(--neutral))`;const ink=p>=55?"var(--on)":"var(--ink)";
+    return `<button data-v="${i}" aria-pressed="${sel}" style="background:${bg};border-color:${bg};color:${ink}">${i}</button>`}).join("");
+}
+const moreCount=()=>[ed.bedtime,ed.wakeTime,ed.wbtb,ed.position,ed.wokeBy,ed.awakenings,ed.quality,ed.delay,ed.socialFirst,ed.stress,ed.residue].filter(v=>v!=null&&v!=="").length+ed.intention.length+ed.prep.length+ed.evening.length;
+function paint(){
+  paintTabs();
+  paintPP("people");paintPP("places");
+  $("kinds").innerHTML=chips(KINDS,ed.kinds,true);
+  $("emos").innerHTML=EGROUPS.map(([g,l])=>`<div class="eg"><div class="egl">${g}</div><div class="chips">${chips(l,ed.emotions,true,{swatch:true,num:true})}</div></div>`).join("");
+  {const sel=ed.emotions;$("emoInt").innerHTML=sel.length?`<div class="lab" style="margin:0">Intensity</div>`+sel.map(k=>{const E=EMOS.find(x=>x[0]===k);return E?`<div class="eir"><span><i style="--c:${E[2]}"></i>${esc(E[1])}</span><div class="seg3" data-e="${k}">${INT3.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${ed.emoInt[k]===v}">${l}</button>`).join("")}</div></div>`:""}).join(""):""}
+  let lqPick=false;{const live=dz.length?dz.map((d,i)=>i===act?pickDream(ed):d):[pickDream(ed)],T=lqTarget(ed,live),isT=T.i===act,has=lqDone(ed)>0,show=isT||has||lqForce[act];lqPick=isT;
+   $("lqBox").style.display=show?"":"none";
+   $("lqSkip").innerHTML=show?"":(T.i>-1?`LuCiD tonight goes with dream ${T.i+1}${T.why==="lucid"?", the most lucid one":""}.`:"No LuCiD needed tonight: no lucid dream, and it isn't a comparison day.")+`<button type="button" id="lqAny">Fill it here anyway</button>`;
+   $("lqRule").textContent=isT?(T.why==="lucid"?"Tonight's LuCiD: this is the most lucid dream of the night.":"Comparison day: fill LuCiD for this first dream, even though it wasn't lucid."):has||lqForce[act]?"Filled outside the usual rule, so it's marked as extra in the export.":"";}
+  {const q=ed.lucidq,n=Object.keys(q).length;$("lqSum").textContent=(lqPick?"tonight's pick · ":"")+(n?`${n} of 28`:"28 questions");
+   if(!$("lqList").children.length)$("lqList").innerHTML=LQ.map((t,i)=>`<div class="lq"><p><b>${i+1}</b>${esc(t)}</p><div class="scale" data-q="${i+1}" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div></div>`).join("");
+   $("lqList").querySelectorAll("[data-q]").forEach(el=>{el.innerHTML=scaleHTML([0,1,2,3,4,5],q[el.dataset.q]??null,"var(--vio)")});
+   const sc=lucidScores(ed);$("lqScores").innerHTML=Object.keys(sc).length?barRows(LF.filter(([k])=>sc[k]!=null).map(([k,l])=>[l,sc[k],sc[k].toFixed(1)]),"var(--vio)",5):""}
+  $("durs").innerHTML=chips(DURS.map(d=>[d[0],d[1],d[2]]),ed.duration,false,{hint:true});
+  $("wakes").innerHTML=chips(WAKES,ed.waking,false);
+  {const n=ed.rewakes.length;$("wakeLab").textContent=n?"1st waking":"Feeling on waking";$("w1tBox").style.display=n?"":"none";if(document.activeElement!==$("w1t"))$("w1t").value=ed.firstWake||"";
+   $("rewakes").innerHTML=ed.rewakes.map((r,i)=>`<div class="rw"><div class="lab"><span>${ord(i+2)} waking</span><span class="rwt"><input type="time" class="datein" data-t="${i}" value="${esc(r.time||"")}" aria-label="Time of ${ord(i+2)} waking"><button class="x" type="button" data-rm="${i}" aria-label="Remove ${ord(i+2)} waking">✕</button></span></div><div class="chips" data-w="${i}">${chips(WAKES,r.feeling,false)}</div></div>`).join("");
+   $("addWake").textContent=n?"+ Woke again":"+ Fell back asleep and woke later";$("addWake").style.display=n>=6?"none":"";$("wakeNote").style.display=n?"none":""}
+  $("luc").innerHTML=scaleHTML([0,1,2,3,4,5],ed.lucidity,"var(--acc)");
+  $("cla").innerHTML=scaleHTML([1,2,3,4,5],ed.clarity,"var(--pink)");
+  $("lucLab").textContent=ed.lucidity==null?"Not rated":LUC[ed.lucidity];
+  $("facets").style.display=ed.lucidity>=1?"block":"none";
+  $("fIns").innerHTML=scaleHTML([0,1,2,3,4,5],ed.insight,"var(--acc)");$("fCtl").innerHTML=scaleHTML([0,1,2,3,4,5],ed.control,"var(--acc)");$("fMem").innerHTML=scaleHTML([0,1,2,3,4,5],ed.wakingMemory,"var(--acc)");
+  $("biz").innerHTML=scaleHTML([1,2,3,4,5],ed.bizarre,"var(--vio)");$("bizLab").textContent=ed.bizarre==null?"Not rated":BIZ[ed.bizarre-1];
+  $("qual").innerHTML=scaleHTML([1,2,3,4,5],ed.quality,"var(--mint)");$("qualLab").textContent=ed.quality==null?"Not rated":QUAL[ed.quality-1];
+  $("stress").innerHTML=scaleHTML([1,2,3,4,5],ed.stress,"var(--warn)");$("stressLab").textContent=ed.stress==null?"Not rated":STRESS[ed.stress-1];
+  $("wokeBy").innerHTML=chips(WOKEBY,ed.wokeBy,false);$("awake").innerHTML=chips(AWAKE,ed.awakenings,false);
+  $("eve").innerHTML=chips(EVENING,ed.evening,true);$("delay").innerHTML=chips(DELAY,ed.delay,false);
+  $("phone").innerHTML=chips(WBTB,ed.socialFirst,false);$("resid").innerHTML=chips(WBTB,ed.residue,false);
+  const sm=sleepMin(ed);$("slept").textContent=sm?"Slept about "+hm(sm):"";$("slept").style.display=sm?"block":"none";
+  $("editor").classList.toggle("nr",!!ed.noRecall);
+  $("pcToggle").innerHTML=`<button class="chip" data-k="on" aria-pressed="${!!ed.precog}">Possibly precognitive</button>`;
+  $("pcBox").style.display=ed.precog?"block":"none";
+  if(ed.precog){const P=ed.precog;$("pcStat").innerHTML=chips(PCSTAT,P.status,false,{swatch:true});
+    $("pcLock").textContent=P.markedAt?`Locked ${new Date(P.markedAt).toLocaleString("en-GB")} · dream written ${new Date(ed.createdAt||P.markedAt).toLocaleString("en-GB")}${P.hash?" · fingerprint "+P.hash.slice(0,12):""}`:"The wording and time lock when you save.";
+    $("pcOrig").style.display=P.snapshot&&P.snapshot!==$("txt").value.trim()?"block":"none";$("pcOrigTxt").textContent=P.snapshot||"";}
+  $("claLab").textContent=ed.clarity==null?"Not rated":CLA[ed.clarity-1];
+  $("cOut").textContent=ed.count;
+  $("ints").innerHTML=chips(INTS,ed.intention,true);
+  $("preps").innerHTML=chips(PREPS,ed.prep,true);
+  $("wbtb").innerHTML=chips(WBTB,ed.wbtb,false);
+  $("pos").innerHTML=chips(POS,ed.position,false);
+  const n=moreCount();$("moreSum").textContent=n?`${n} filled`:"Sleep setup";
+}
+function autoOpen(){if(ed.lucidity>=3||ed.kinds.some(k=>k==="astral"||k==="timeline"||k==="shift"))$("more").open=true}
+function stampMoon(){const mo=moonOf(ed.wake||ymd(new Date()));const el=$("edStamp");const base=el.textContent.split(" · Moon")[0].split(" ·  ")[0];el.textContent=base+` · ${mo.phase} ${mo.illum}% · ${seasonOf(ed.wake||ymd(new Date()))}`}
+let dz=[],act=0,lqForce={};
+function commitDream(){if(!ed||!dz.length)return;ed.text=$("txt").value;dz[act]=pickDream(ed)}
+function loadDream(i){Object.assign(ed,clone(dz[i]));act=i;$("txt").value=ed.text||"";$("lqBox").open=false;for(const k of ["people","places"]){ppOpen[k]=false;ppEdit[k]=false;$("in_"+k).value=""}paint();paintCodes()}
+function packed(){commitDream();const o=clone(ed);delete o._a;if(dz.length){Object.assign(o,clone(dz[0]));o.more=clone(dz.slice(1))}else o.more=[];o.message=$("msg").value;return o}
+function paintTabs(){if(!dz.length)return;const T=lqTarget(ed,dz.map((d,i)=>i===act?pickDream(ed):d));const col=d=>{const k=(d.emotions||[])[0],E=k&&EMOS.find(x=>x[0]===k);return E?E[2]:"var(--ph)"};
+  $("dtabs").innerHTML=(dz.length>1?dz.map((d,i)=>`<button type="button" role="tab" data-d="${i}" aria-selected="${i===act}"><i style="--c:${col(i===act?ed:d)}"></i>Dream ${i+1}${T.i===i?"<em>LuCiD</em>":""}</button>`).join(""):"")+`<button type="button" class="add" id="dAdd">${dz.length>1?"+ Dream":"+ Another dream this night"}</button>`;
+  $("dRm").style.display=dz.length>1?"":"none";$("dRm").textContent=`Remove dream ${act+1}`;
+  const n=ed.rewakes.length;$("waveSec").style.display=n?"":"none";if(n)$("waveCh").innerHTML=chips([...Array(n+1)].map((_,i)=>[String(i),ord(i+1)+" waking"]),ed.wave==null?null:String(ed.wave),false)}
+function saveDraft(){if(!ed)return;if(edId){if(snap()!==edOrig)store.set("nightlog.edit",{id:edId,ed:packed()});else store.del("nightlog.edit")}else if(!ed.noRecall)store.set("nightlog.draft",packed())}
+const flushDraft=()=>{if(ed&&$("editor").classList.contains("on")){clearTimeout(dT);saveDraft()}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushDraft()});window.addEventListener("pagehide",flushDraft);
+let dT;const draftSoon=()=>{clearTimeout(dT);dT=setTimeout(saveDraft,400)};
+function openEditor(id,noRec){
+  edId=id||null;
+  let restored=false,editBack=false;if(id){ed=norm(clone(entries[id]));const d=store.get("nightlog.edit",null);if(d&&d.id===id&&d.ed&&d.ed.updatedAt===entries[id].updatedAt){ed=norm(d.ed);editBack=true}else if(d&&d.id===id)store.del("nightlog.edit")}else if(noRec){ed=blank();ed.noRecall=true}else{const d=store.get("nightlog.draft",null);restored=!!(d&&(d.text||(d.kinds||[]).length||(d.emotions||[]).length||(d.more||[]).length));ed=restored?norm(d):blank()}
+  dz=[pickDream(ed),...clone(ed.more||[])];act=0;lqForce={};
+  $("edTitle").textContent=ed.noRecall?"No recall":id?"Entry":"New entry";
+  const c=id?new Date(ed.createdAt):new Date();
+  $("edStamp").textContent=id?`${fmtDay(c)} · logged ${fmtTime(c)}`:`${fmtDay(c)} · ${fmtTime(c)}${restored&&!ed.noRecall?" · draft restored":""}`;stampMoon();
+  $("edTimes").innerHTML=id?`<span>Created ${esc(new Date(ed.createdAt).toLocaleString("en-GB"))}</span>${ed.updatedAt!==ed.createdAt?`<span>Edited ${esc(new Date(ed.updatedAt).toLocaleString("en-GB"))}</span>`:""}${ed.writeSecs?`<span>Writing took ${Math.max(1,Math.round(ed.writeSecs/60))} min</span>`:""}${ed.legacyTitle?`<span>Imported title: ${esc(ed.legacyTitle)}</span>`:""}`:"";
+  $("delRow").style.display=id||restored?"block":"none";$("bDel").textContent=id?"Delete entry":"Discard draft";
+  $("txt").value=ed.text;$("msg").value=ed.message;$("pcDate").value=ed.precog?ed.precog.eventDate||"":"";$("pcNote").value=ed.precog?ed.precog.note||"":"";$("wakeDate").value=ed.wake;$("bed").value=ed.bedtime;$("wokeAt").value=ed.wakeTime;
+  $("more").open=moreCount()>0||!!ed.noRecall;$("lqBox").open=false;paint();paintCodes();autoOpen();
+  for(const k of ["people","places"]){ppOpen[k]=false;ppEdit[k]=false;$("in_"+k).value=""}
+  {const cur=document.querySelector(".sheet.on");edFrom=cur&&cur.id!=="editor"?cur.id:null;edFromY=window.scrollY}
+  openSheet($("editor"));edOrig=snap();if(editBack){const o=norm(clone(entries[id]));edOrig=snapOf(o);$("edStamp").textContent+=" · unsaved changes restored"}
+  if(!id&&!ed.noRecall){try{$("txt").focus({preventScroll:true})}catch(e){$("txt").focus()}}
+}
+let homeY=0,edFrom=null,edFromY=0;
+const REOPEN={all:()=>openAll(),book:()=>openBook(),pre:()=>openPre()};
+function closeEditor(){const f=edFrom,y=edFromY;edFrom=null;if(f&&REOPEN[f]){REOPEN[f]();window.scrollTo(0,y)}else closeSheet($("editor"))}
+function openSheet(el){if(!document.querySelector(".sheet.on"))homeY=window.scrollY;document.querySelectorAll(".sheet.on").forEach(x=>x.classList.remove("on"));$("home").style.display="none";el.classList.add("on");window.scrollTo(0,0)}
+function closeSheet(el){el.classList.remove("on");el.style.transform="";if(!document.querySelector(".sheet.on")){$("home").style.display="";const hm=$("home");hm.classList.remove("back");void hm.offsetWidth;hm.classList.add("back");window.scrollTo(0,homeY);if(typeof kick==="function")kick();if(typeof skyKick==="function")skyKick()}}
+$("bNew").onclick=()=>openEditor(null);$("bNew2").onclick=()=>{haptic();openEditor(null)};
+$("bNoRec").onclick=()=>openEditor(null,true);
+$("bRemember").onclick=()=>{ed.noRecall=false;$("edTitle").textContent=edId?"Entry":"New entry";paint();try{$("txt").focus({preventScroll:true})}catch(e){$("txt").focus()}};
+const snapOf=o=>{o=clone(o);o.text=(o.text||"").trim();o.message=(o.message||"").trim();o.more=(o.more||[]).map(d=>Object.assign(d,{text:(d.text||"").trim()}));for(const k of Object.keys(o).sort()){const v=o[k];delete o[k];o[k]=v}return JSON.stringify(o)};
+const snap=()=>snapOf(packed());let edOrig="";
+$("edClose").onclick=()=>{
+  if(edId){if(snap()!==edOrig){dlg("Discard your changes to this entry?",()=>{store.del("nightlog.edit");closeEditor()},"Discard","Keep editing");return}store.del("nightlog.edit");closeEditor();return}
+  const has=!ed.noRecall&&($("txt").value.trim()||ed.kinds.length||ed.emotions.length||$("msg").value.trim()||dz.length>1);saveDraft();closeEditor();if(has)toast("Draft kept for next time")};
+$("txt").addEventListener("input",()=>{ed.text=$("txt").value;draftSoon()});
+{let y=0,tapY=0;$("txt").addEventListener("pointerdown",e=>{y=window.scrollY;tapY=e.clientY});
+ $("txt").addEventListener("focus",()=>{const keep=y,ty=tapY;
+  if(ty&&ty<innerHeight*.45)requestAnimationFrame(()=>{if(Math.abs(window.scrollY-keep)>2)window.scrollTo(0,keep)});
+  setTimeout(()=>{const vh=window.visualViewport?visualViewport.height:innerHeight;if(ty&&ty<vh-48&&Math.abs(window.scrollY-keep)>2)window.scrollTo(0,keep);tapY=0},380)})}
+$("msg").addEventListener("input",()=>{ed.message=$("msg").value;draftSoon()});
+$("msg").addEventListener("keydown",e=>{if(e.key==="Enter")$("msg").blur()});
+$("wakeDate").addEventListener("change",()=>{const old=moonOf(ed.wake);const st=$("edStamp").textContent;$("edStamp").textContent=st.slice(0,st.lastIndexOf(" · "+old.phase));ed.wake=$("wakeDate").value||ymd(new Date());stampMoon();draftSoon()});
+$("bed").addEventListener("change",()=>{ed.bedtime=$("bed").value;paint();draftSoon()});
+$("wokeAt").addEventListener("change",()=>{ed.wakeTime=$("wokeAt").value;paint();draftSoon()});
+function tog(arr,k,excl){const i=arr.indexOf(k);if(i>-1){arr.splice(i,1);return}if(excl){if(k===excl)arr.length=0;else{const j=arr.indexOf(excl);if(j>-1)arr.splice(j,1)}}arr.push(k)}
+const ppOpen={},ppEdit={};
+function paintPP(kind){const box=$("pp_"+kind),inp=$("in_"+kind),q=fkey(inp.value),sel=ed[kind]||[],selK=new Set(sel.map(fkey));
+  const all=libList(kind);for(const n of sel)if(!all.some(([m])=>fkey(m)===fkey(n)))all.unshift([n,0]);
+  $("mg_"+kind).textContent=ppEdit[kind]?"Done":"Edit list";$("mg_"+kind).style.display=all.length?"":"none";
+  if(ppEdit[kind]){box.className="pplist";inp.parentNode.style.display="none";
+    box.innerHTML=all.map(([n,c])=>`<div class="pprow"><input class="field" value="${esc(n)}" data-old="${esc(n)}" maxlength="40" autocapitalize="words" aria-label="Rename ${esc(n)}"><small title="entries">${c}</small><button class="x" type="button" data-hide="${esc(n)}" aria-label="Remove ${esc(n)} from the list">✕</button></div>`).join("")
+      +`<p class="note" style="margin:4px 0 0">Renaming changes it in every entry. Removing only takes it off this list; entries keep the name.</p>`;return}
+  box.className="chips";inp.parentNode.style.display="";
+  const L=all.filter(([n])=>!q||fkey(n).includes(q)),lim=ppOpen[kind]||q?L.length:10,shown=L.filter(([n],i)=>i<lim||selK.has(fkey(n)));
+  const exact=q&&all.some(([n])=>fkey(n)===q);
+  box.innerHTML=shown.map(([n])=>`<button class="chip" type="button" data-k="${esc(n)}" aria-pressed="${selK.has(fkey(n))}">${esc(n)}</button>`).join("")
+    +(L.length>shown.length?`<button class="chip morechip" type="button" data-more="1">+${L.length-shown.length} more</button>`:"")
+    +(!all.length?`<p class="note" style="margin:0">Nothing saved yet. Anything you add stays here as a quick pick.</p>`:q&&!L.length?`<p class="note" style="margin:0">Not saved yet. Tap Add to save it.</p>`:"");
+  const ab=$("add_"+kind);ab.disabled=!q;ab.textContent=exact?"Pick":"Add"}
+function ppAdd(kind){const n=libAdd(kind,$("in_"+kind).value);if(!n)return;if(!ed[kind].some(x=>fkey(x)===fkey(n)))ed[kind].push(n);$("in_"+kind).value="";paintPP(kind);draftSoon()}
+for(const kind of ["people","places"]){
+  $("pp_"+kind).addEventListener("click",e=>{
+    if(e.target.closest("[data-more]")){ppOpen[kind]=true;paintPP(kind);return}
+    const h=e.target.closest("[data-hide]");if(h){const n=h.dataset.hide;libHide(kind,n);ed[kind]=ed[kind].filter(x=>fkey(x)!==fkey(n));paintPP(kind);draftSoon();toast(`${n} removed from the list`);return}
+    const b=e.target.closest(".chip");if(!b)return;const n=b.dataset.k,i=ed[kind].findIndex(x=>fkey(x)===fkey(n));if(i>-1)ed[kind].splice(i,1);else ed[kind].push(n);
+    if($("in_"+kind).value){$("in_"+kind).value=""}paintPP(kind);draftSoon()});
+  $("pp_"+kind).addEventListener("change",e=>{const i=e.target.closest("input[data-old]");if(!i)return;const to=cleanName(i.value);if(!to){i.value=i.dataset.old;return}
+    if(fkey(to)===fkey(i.dataset.old)&&to===i.dataset.old)return;const n=libRename(kind,i.dataset.old,to);paintPP(kind);draftSoon();toast(n?`Renamed in ${n} entr${n===1?"y":"ies"}`:"Renamed")});
+  $("add_"+kind).onclick=()=>ppAdd(kind);
+  $("in_"+kind).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ppAdd(kind)}});
+  $("in_"+kind).addEventListener("input",()=>paintPP(kind));
+  $("mg_"+kind).onclick=()=>{ppEdit[kind]=!ppEdit[kind];paintPP(kind)};
+}
+const onChip=(id,fn)=>{$(id).onclick=e=>{const b=e.target.closest(".chip");if(!b)return;fn(b.dataset.k);paint();autoOpen();draftSoon()}};
+onChip("kinds",k=>tog(ed.kinds,k));
+onChip("emos",k=>{tog(ed.emotions,k);if(!ed.emotions.includes(k))delete ed.emoInt[k]});
+onChip("ints",k=>tog(ed.intention,k,"none"));
+onChip("preps",k=>tog(ed.prep,k,"none"));
+onChip("eve",k=>tog(ed.evening,k,"nothing"));
+$("pcToggle").onclick=e=>{if(!e.target.closest(".chip"))return;if(ed.precog){if(ed.precog.markedAt){dlg("Remove the precognition lock? The locked wording and fingerprint are deleted.",()=>{ed.precog=null;paint();draftSoon()},"Remove");return}ed.precog=null}else ed.precog={markedAt:"",snapshot:"",hash:"",status:"waiting",eventDate:"",note:"",resolvedAt:""};$("pcDate").value="";$("pcNote").value="";paint();draftSoon()};
+$("pcStat").onclick=e=>{const b=e.target.closest(".chip");if(!b||!ed.precog)return;ed.precog.status=b.dataset.k;ed.precog.resolvedAt=b.dataset.k==="waiting"?"":isoLocal(new Date());paint();draftSoon()};
+$("pcDate").addEventListener("change",()=>{if(ed.precog){ed.precog.eventDate=$("pcDate").value;draftSoon()}});
+$("pcNote").addEventListener("input",()=>{if(ed.precog){ed.precog.note=$("pcNote").value;draftSoon()}});
+for(const [id,f] of [["durs","duration"],["wakes","waking"],["wbtb","wbtb"],["pos","position"],["wokeBy","wokeBy"],["awake","awakenings"],["delay","delay"],["phone","socialFirst"],["resid","residue"]])onChip(id,k=>{ed[f]=ed[f]===k?null:k});
+const toTabs=()=>{const bar=$("editor").querySelector(".bar"),y=$("dtabs").getBoundingClientRect().top+window.scrollY-(bar?bar.getBoundingClientRect().height:0)-8;window.scrollTo(0,Math.max(0,y))};
+const addDream=()=>{commitDream();dz.push(pickDream(DEF));ed.count=Math.max(ed.count,dz.length);loadDream(dz.length-1);draftSoon();toTabs();try{$("txt").focus({preventScroll:true})}catch(err){}};
+$("dtabs").addEventListener("click",e=>{const t=e.target.closest("[data-d]");if(t){const i=+t.dataset.d;if(i===act)return;commitDream();loadDream(i);draftSoon();toTabs();return}
+  if(e.target.closest("#dAdd"))addDream()});
+$("dAdd2").onclick=addDream;
+$("lqSkip").addEventListener("click",e=>{if(e.target.closest("#lqAny")){lqForce[act]=true;paint();$("lqBox").open=true}});
+$("dRm").onclick=()=>{if(dz.length<2)return;const go=()=>{dz.splice(act,1);ed.count=Math.max(dz.length,(ed.count||1)-1);loadDream(Math.max(0,act-1));draftSoon();toTabs()};commitDream();if(dreamEmpty(dz[act]))go();else dlg(`Remove dream ${act+1} and everything filled in for it?`,go,"Remove")};
+onChip("waveCh",k=>{ed.wave=ed.wave===+k?null:+k});
+$("emoInt").addEventListener("click",e=>{const b=e.target.closest("button[data-v]"),g=e.target.closest("[data-e]");if(!b||!g)return;const k=g.dataset.e,v=+b.dataset.v;if(ed.emoInt[k]===v)delete ed.emoInt[k];else ed.emoInt[k]=v;paint();draftSoon()});
+$("lqList").addEventListener("click",e=>{const b=e.target.closest("button[data-v]"),g=e.target.closest("[data-q]");if(!b||!g)return;const q=g.dataset.q,v=+b.dataset.v;if(ed.lucidq[q]===v)delete ed.lucidq[q];else ed.lucidq[q]=v;paint();draftSoon()});
+const paintCodes=()=>{const c=ed&&!ed.noRecall?codesLine(ed):"";$("codesLine").textContent=c?"Content (auto): "+c:""};
+$("txt").addEventListener("input",()=>{clearTimeout(paintCodes.t);paintCodes.t=setTimeout(paintCodes,500)});
+$("addWake").onclick=()=>{if(ed.rewakes.length>=6)return;ed.rewakes.push({time:"",feeling:null});paint();draftSoon()};
+$("w1t").addEventListener("change",()=>{ed.firstWake=$("w1t").value;draftSoon()});
+$("rewakes").addEventListener("click",e=>{const rm=e.target.closest("[data-rm]");if(rm){ed.rewakes.splice(+rm.dataset.rm,1);if(!ed.rewakes.length)ed.firstWake="";paint();draftSoon();return}
+  const b=e.target.closest(".chip"),box=e.target.closest("[data-w]");if(!b||!box)return;const r=ed.rewakes[+box.dataset.w];r.feeling=r.feeling===b.dataset.k?null:b.dataset.k;paint();draftSoon()});
+$("rewakes").addEventListener("change",e=>{const i=e.target.closest("input[data-t]");if(!i)return;ed.rewakes[+i.dataset.t].time=i.value;paint();draftSoon()});
+const onScale=(id,f)=>{$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;const v=+b.dataset.v;ed[f]=ed[f]===v?null:v;paint();autoOpen();draftSoon()}};
+onScale("luc","lucidity");onScale("cla","clarity");onScale("fIns","insight");onScale("fCtl","control");onScale("fMem","wakingMemory");onScale("biz","bizarre");onScale("qual","quality");onScale("stress","stress");
+$("cMinus").onclick=()=>{if(ed.count<=dz.length){toast("Remove a dream tab to go lower");return}ed.count=Math.max(1,ed.count-1);paint();draftSoon()};
+$("cPlus").onclick=()=>{ed.count=Math.min(30,ed.count+1);paint();draftSoon()};
+$("bSame").onclick=()=>{const last=live().find(e=>e.id!==edId&&(e.intention.length||e.prep.length||e.position||e.bedtime||e.wbtb));
+  if(!last){toast("No earlier setup to copy");return}
+  Object.assign(ed,{intention:[...last.intention],prep:[...last.prep],position:last.position,wbtb:last.wbtb,bedtime:last.bedtime});$("bed").value=ed.bedtime;paint();draftSoon();toast("Copied from "+fmtDay(parseDay(last.wake)))};
+$("bSave").onclick=async()=>{haptic();
+  const P=packed();P.message=P.message.trim();P.text=(P.text||"").trim();P.more=P.more.map(d=>Object.assign(d,{text:(d.text||"").trim()})).filter(d=>!dreamEmpty(d));
+  if(P.noRecall){P.more=[]}else if(dreamEmpty(pickDream(P))&&P.more.length){Object.assign(P,P.more.shift())}
+  if(!P.noRecall&&dreamEmpty(pickDream(P))&&!P.message){toast("Write something first");return}
+  P.count=Math.max(P.count||1,P.noRecall?1:1+P.more.length);ed=P;
+  const now=isoLocal(new Date());
+  if(!edId){ed.id="e_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7);ed.createdAt=now;ed.writeSecs=Math.round((Date.now()-ms(ed.startedAt))/1000)}
+  if(ed.precog&&!ed.precog.markedAt){const nt=nightText(ed);ed.precog.markedAt=now;ed.precog.snapshot=nt;ed.precog.hash=await sha(nt+"|"+(ed.createdAt||now)+"|"+now)}
+  ed.updatedAt=now;ed.words=words(nightText(ed));clearTimeout(dT);store.del(edId?"nightlog.edit":"nightlog.draft");
+  entries[ed.id]=clone(ed);persist();push(ed.id);render();closeEditor();toast(edId?"Entry updated":ed.noRecall?"Night logged":"Saved");
+};
+const dlg=(text,yes,label="Delete",no="Cancel")=>{$("dlgText").textContent=text;$("dlgYes").textContent=label;$("dlgNo").textContent=no;$("dlgYes").classList.toggle("warnbtn",/Delete|Discard|Remove/.test(label));$("dlg").classList.add("on");$("dlgYes").onclick=()=>{$("dlg").classList.remove("on");yes()};setTimeout(()=>{try{$("dlgNo").focus({preventScroll:true})}catch(e){}},30)};
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").classList.remove("on")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("dlg").classList.contains("on"))$("dlg").classList.remove("on")});
+$("dlgNo").onclick=()=>$("dlg").classList.remove("on");
+$("bDel").onclick=()=>{if(!edId){dlg("Discard this draft?",()=>{clearTimeout(dT);store.del("nightlog.draft");closeEditor();toast("Draft discarded")},"Discard");return}dlg("Delete this entry? This can't be undone.",()=>{const o=entries[edId];entries[edId]=norm({id:o.id,createdAt:o.createdAt,wake:o.wake,deleted:true,updatedAt:isoLocal(new Date())});store.del("nightlog.edit");persist();push(edId);render();closeEditor();toast("Deleted")})};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeSheet(b.closest(".sheet")));
+
+/* messages book */
+function openBook(){const L=live().filter(e=>e.message);
+  $("bookBody").innerHTML=L.length?`<p class="note" style="margin:12px 0 4px">${plural(L.length,"message")}, newest first. Tap one to open its dream.</p>`+L.map(e=>{const c=EC[nightUnion(e,"emotions")[0]]||"#a8a194";const meta=[fmtDay(parseDay(e.wake))+" "+e.wake.slice(0,4),nightLuc(e)!=null?"lucidity "+nightLuc(e):"",names("kinds",nightUnion(e,"kinds")).replace(/\|/g,", ")].filter(Boolean).join(" · ");
+    return `<button class="mitem" data-id="${esc(e.id)}"><span class="sw" style="background:${c}"></span><span><q>${esc(e.message)}</q><small>${esc(meta)}</small></span></button>`}).join(""):`<div class="empty" style="border-top:0"><b>No messages yet.</b>Add one in the Message field of an entry and it collects here.</div>`;
+  openSheet($("book"))}
+$("bBook").onclick=openBook;
+$("bookBody").onclick=e=>{const b=e.target.closest(".mitem");if(b)openEditor(b.dataset.id)};
+function openPre(){const L=live().filter(e=>e.precog);const by=k=>L.filter(e=>e.precog.status===k).length;const res=L.length-by("waiting");
+  const days=L.filter(e=>e.precog.eventDate&&(e.precog.status==="true"||e.precog.status==="partly")).map(e=>Math.round((parseDay(e.precog.eventDate)-parseDay(e.wake))/864e5));
+  const top=`<div class="stat-top"><div><b>${L.length}</b><span>marked</span></div><div><b>${res?Math.round(by("true")/res*100)+"%":"–"}</b><span>came true (of resolved)</span></div><div><b>${by("waiting")}</b><span>still waiting</span></div><div><b>${days.length?Math.round(days.reduce((a,b)=>a+b,0)/days.length):"–"}</b><span>average days to event</span></div></div>`;
+  const bars=res?`<div class="sec"><div class="lab">Outcomes<span class="hint">of resolved</span></div>${barRows(PCSTAT.slice(1).map(([k,l,c])=>[l,by(k),pct(by(k),res),c]),undefined,res)}</div>`:"";
+  const list=L.map(e=>{const P=e.precog,st=PCSTAT.find(x=>x[0]===P.status)||PCSTAT[0];const d=P.eventDate?Math.round((parseDay(P.eventDate)-parseDay(e.wake))/864e5):null;
+    return `<button class="mitem" data-id="${esc(e.id)}"><span class="sw" style="background:${st[2]}"></span><span><span class="pstat" style="background:${st[2]}">${st[1]}</span><p style="color:var(--ink);font-size:15px">${esc((P.snapshot||nightText(e)).slice(0,220))}${(P.snapshot||nightText(e)).length>220?"…":""}</p>${P.note?`<p>Event: ${esc(P.note)}</p>`:""}<small>Dream ${esc(fmtDay(parseDay(e.wake)))} · locked ${esc(P.markedAt?fmtDay(new Date(P.markedAt))+" "+fmtTime(new Date(P.markedAt)):"on save")}${d!=null?` · happened ${d} day${d===1?"":"s"} later`:""}${P.hash?" · "+esc(P.hash.slice(0,12)):""}</small></span></button>`}).join("");
+  $("preBody").innerHTML=L.length?top+bars+`<div class="sec"><div class="lab">Marked dreams<span class="hint">tap to update the outcome</span></div>${list}</div>`:`<div class="empty" style="border-top:0"><b>Nothing marked yet.</b>Tap Possibly precognitive in an entry. The wording and time lock when you save, so you can later prove it was written before the event. Mark misses too, it keeps the hit rate honest.</div>`;
+  openSheet($("pre"))}
+$("bPre").onclick=openPre;
+$("preBody").onclick=e=>{const b=e.target.closest(".mitem");if(b)openEditor(b.dataset.id)};
+
+/* patterns */
+const pct=(v,t)=>t?(v&&v/t<.005?"<1%":Math.round(v/t*100)+"%"):"–";
+function barRows(rows,colour="var(--acc)",fixed){const max=fixed||Math.max(1,...rows.map(r=>Math.max(r[1],r[5]?r[5][1]:0)));const W=x=>Math.max(0,Math.min(100,x/max*100)).toFixed(1);return `<div class="bars">${rows.map(([n,v,lab,c,cnt,ci,cil])=>{const few=cnt!=null&&cnt<MINN;return `<div class="br${few?" few":""}"><span class="nm">${esc(n)}</span><span class="tr"><i style="width:${W(v)}%;--c:${c||colour}"></i>${ci&&!few?`<b style="left:${W(ci[0])}%;width:${(W(ci[1])-W(ci[0])).toFixed(1)}%"></b>`:""}</span><em>${esc(lab)}${few?"<small>too few</small>":cil?`<small>${esc(cil)}</small>`:""}</em></div>`}).join("")}</div>`}
+function deepHTML(L){
+  const D=L.filter(e=>!e.noRecall),DR=D.flatMap(e=>dreamsOf(e).map((d,i)=>Object.assign(d,{night:e,idx:i}))),n=DR.length;
+  const rated=DR.filter(d=>d.lucidity!=null),lucid=rated.filter(d=>d.lucidity>=3).length,isLucid=e=>nightLuc(e)>=3,nRated=e=>nightLuc(e)!=null,ratedN=D.filter(nRated),lucidN=ratedN.filter(isLucid).length;
+  const cr=DR.filter(e=>e.clarity),avgC=cr.length?(cr.reduce((s,e)=>s+e.clarity,0)/cr.length).toFixed(1):"–";
+  const nights=new Set(L.map(e=>e.wake)),dreamNights=new Set(D.map(e=>e.wake)),nrCount=L.filter(e=>e.noRecall).length;
+  const share=(list,has,col)=>list.map(([k,l,c])=>{const v=DR.filter(e=>has(e,k)).length,ci=wilson(v,n);return [l,v/n*100,pct(v,n)+" · "+v,col?c:undefined,n,ci,`${Math.round(ci[0])}–${Math.round(ci[1])}%`,v]}).filter(r=>r[7]);
+  const ofRated=(list,f,colour,base=D)=>{const t=base.filter(e=>e[f]).length;if(!t)return `<p class="note" style="margin:0">Not rated in any entry yet.</p>`;return barRows(list.map(([k,l])=>{const v=base.filter(e=>e[f]===k).length;return [...propRow(l,v,t),v]}).filter(r=>r[7]).map(r=>{r[2]=pct(r[7],t)+" · "+r[7];return r}),colour)};
+  const worked=(list,f)=>{const rows=list.map(([k,l])=>{const g=L.filter(e=>e[f].includes(k)&&(e.noRecall||nRated(e)));const v=g.filter(isLucid).length;return propRow(l,v,g.length)}).filter(r=>r[4]);
+    return rows.length?barRows(rows,"var(--pink)",100):`<p class="note" style="margin:0">Fill in the sleep setup and rate lucidity to see this.</p>`};
+  const recallBy=(list,has)=>{const rows=list.map(([k,l])=>{const g=L.filter(e=>has(e,k));const v=g.filter(e=>!e.noRecall).length;return propRow(l,v,g.length)}).filter(r=>r[4]);
+    return rows.length?barRows(rows,"var(--mint)",100):`<p class="note" style="margin:0">Fill this in on dream and no-recall nights to compare.</p>`};
+  const rateBy=(list,has)=>{const rows=list.map(([k,l])=>{const g=L.filter(e=>has(e,k)&&(e.noRecall||nRated(e)));const v=g.filter(isLucid).length;return propRow(l,v,g.length)}).filter(r=>r[4]);
+    return rows.length?barRows(rows,"var(--acc)",100):`<p class="note" style="margin:0">Rate lucidity on a few nights to see this.</p>`};
+  const avgBy=(list,has,f="clarity")=>{const rows=list.map(([k,l])=>{const g=DR.filter(d=>has(d.night,k)&&d[f]!=null);const {m:a,ci}=meanCI(g.map(e=>e[f]));return [l,a,g.length?`${a.toFixed(1)} · ${g.length}`:"",undefined,g.length,ci&&[Math.max(0,ci[0]),Math.min(5,ci[1])],ci?`${Math.max(0,ci[0]).toFixed(1)}–${Math.min(5,ci[1]).toFixed(1)}`:""]}).filter(r=>r[4]);
+    return rows.length?barRows(rows,"var(--pink)",5):`<p class="note" style="margin:0">Fill this in on a few dream entries to compare.</p>`};
+  const SL=[["s6","Under 6 h",0,360],["s7","6–7 h",360,420],["s8","7–8 h",420,480],["s9","8 h or more",480,1e4]],slOf=e=>{const m=sleepMin(e);return m==null?null:(SL.find(x=>m>=x[2]&&m<x[3])||[])[0]};
+  const slept=L.map(sleepMin).filter(Boolean),avgSleep=slept.length?slept.reduce((a,b)=>a+b,0)/slept.length:null;
+  const avg=(f)=>{const g=D.filter(e=>e[f]!=null);return g.length?g.reduce((s,e)=>s+e[f],0)/g.length:null};
+  const facetRows=[["Insight","insight",5],["Control","control",5],["Waking memory","wakingMemory",5],["Bizarreness","bizarre",5]].map(([l,f,m])=>{const g=DR.filter(e=>e[f]!=null).map(e=>e[f]);if(!g.length)return null;const {m:a,ci}=meanCI(g);return [l,a,a.toFixed(1)+" · "+g.length,undefined,g.length,ci&&[Math.max(0,ci[0]),Math.min(m,ci[1])],ci?`${Math.max(0,ci[0]).toFixed(1)}–${Math.min(m,ci[1]).toFixed(1)}`:""]}).filter(Boolean);
+  const topNames=kind=>{const c={},nm={};for(const e of DR)for(const x of dedupe(e[kind]||[])){const k=fkey(x);nm[k]=nm[k]||x;c[k]=(c[k]||0)+1}
+    return Object.keys(c).sort((a,b)=>c[b]-c[a]||nm[a].localeCompare(nm[b])).slice(0,10).map(k=>[nm[k],c[k],`${c[k]} · ${pct(c[k],n)}`])};
+  const ciTxt=(v,t)=>{const c=wilson(v,t);return `<br>95% CI ${Math.round(c[0])}–${Math.round(c[1])}%`};
+  const sec=(t,h,note)=>`<div class="sec"><div class="lab">${t}<span class="hint">${note||""}</span></div>${h}</div>`;
+  const none=`<p class="note" style="margin:0">None logged yet.</p>`;
+  const or=(rows,c)=>rows.length?barRows(rows,c):none;
+  const GR=(id,t,sub,h)=>`<section class="grp" id="${id}"><h3 class="gh">${t}<small>${sub}</small></h3>${h}</section>`;
+  return `<div class="jump">${[["g-top","At a glance"],["g-luc","Lucidity"],["g-emo","Emotions & content"],["g-sleep","Sleep & setup"]].map(([k,l])=>`<button class="chip" data-jump="${k}">${l}</button>`).join("")}</div>`
+  +GR("g-top","At a glance","the whole log",`<p class="note" style="margin:0 0 14px">Thin white lines show 95% confidence intervals: the range the true value probably sits in. Faded rows have fewer than ${MINN} nights or dreams behind them, too few to read anything into. Content, emotions, lucidity and ratings count each dream; sleep and setup count each night.</p><div class="stat-top"><div><b>${n}</b><span>dreams written${D.length?`<br>${(n/D.length).toFixed(1)} per dream night`:""}</span></div><div><b>${nights.size}</b><span>nights</span></div><div><b>${nrCount?Math.round(dreamNights.size/nights.size*100)+"%":"–"}</b><span>recall rate${nrCount?ciTxt(dreamNights.size,nights.size):" (log no-recall nights)"}</span></div><div><b>${rated.length?Math.round(lucid/rated.length*100)+"%":"–"}</b><span>lucid dreams (3+)${rated.length?ciTxt(lucid,rated.length):""}</span></div><div><b>${ratedN.length?Math.round(lucidN/ratedN.length*100)+"%":"–"}</b><span>nights with a lucid dream${ratedN.length?ciTxt(lucidN,ratedN.length):""}</span></div><div><b>${avgC}</b><span>average clarity</span></div>${avgSleep?`<div><b>${(avgSleep/60).toFixed(1)} h</b><span>average sleep</span></div>`:""}</div>`)
+  +GR("g-luc","Lucidity","how aware you were, and what went with it",""
+  +sec("Lucidity",barRows([0,1,2,3,4,5].map(i=>{const v=rated.filter(e=>e.lucidity===i).length;return [i+" · "+LUCS[i],v,pct(v,rated.length)]})),rated.length+" rated")
+  +sec("Lucidity in detail",facetRows.length?barRows(facetRows,"var(--acc)",5):`<p class="note" style="margin:0">Rate insight, control and waking memory to see this.</p>`,"average of rated")
+  +sec("LuCiD questionnaire",(()=>{const Q=DR.filter(e=>Object.keys(lucidScores(e)).length&&!lqFlat(e)),flat=DR.filter(lqFlat).length;if(!Q.length)return `<p class="note" style="margin:0">Fill in the LuCiD questions after a few dreams to see your profile.</p>`;return barRows(LF.map(([k,l])=>{const g=Q.map(e=>lucidScores(e)[k]).filter(x=>x!=null);if(!g.length)return null;const {m,ci}=meanCI(g);return [l,m,`${m.toFixed(1)} · ${g.length}`,undefined,g.length,ci&&[Math.max(0,ci[0]),Math.min(5,ci[1])],ci?`${Math.max(0,ci[0]).toFixed(1)}–${Math.min(5,ci[1]).toFixed(1)}`:""]}).filter(Boolean),"var(--vio)",5)+(flat?`<p class="note" style="margin:8px 0 0">${flat} filled with the same answer on every item, left out.</p>`:"")})(),"factor means, 0–5")
+  +sec("Lucid rate by preparation",worked(PREPS,"prep"),"lucid · nights")
+  +sec("Lucid rate by intention",worked(INTS,"intention"),"lucid · nights")
+  +sec("Lucid rate by going back to bed",rateBy(WBTB,(e,k)=>e.wbtb===k),"lucid · nights")
+  +sec("Lucid rate by sleeping position",rateBy(POS,(e,k)=>e.position===k),"lucid · nights")
+  +sec("Lucid rate by moon phase",rateBy(PHASES.map(p=>[p,p]),(e,k)=>moonOf(e.wake).phase===k,true),"lucid · nights")
+  +sec("Lucid rate by season",rateBy(SEASONS.map(p=>[p,p]),(e,k)=>seasonOf(e.wake)===k,true),"lucid · nights"))
+  +GR("g-emo","Emotions & content","what the dreams held",""
+  +sec("Type",or(share(KINDS,(e,k)=>e.kinds.includes(k))),"share of dreams")
+  +sec("Emotions",or(share(EMOS,(e,k)=>e.emotions.includes(k),true)),"share of dreams")
+  +sec("Emotion intensity",(()=>{const rows=EMOS.map(([k,l,c])=>{const g=DR.filter(e=>e.emoInt&&e.emoInt[k]).map(e=>e.emoInt[k]);if(!g.length)return null;const {m,ci}=meanCI(g);return [l,m,`${m.toFixed(1)} · ${g.length}`,c,g.length,ci&&[Math.max(1,ci[0]),Math.min(3,ci[1])],ci?`${Math.max(1,ci[0]).toFixed(1)}–${Math.min(3,ci[1]).toFixed(1)}`:""]}).filter(Boolean);return rows.length?barRows(rows,"var(--pink)",3):`<p class="note" style="margin:0">Rate intensity on a few emotions to see this.</p>`})(),"1 mild · 3 strong")
+  +sec("Dream content (automatic coding)",(()=>{const T=DR.filter(e=>(e.text||"").trim());if(!T.length)return none;const cs=T.map(e=>codeText(e.text));return barRows(CODES.map(([k,l])=>{const v=cs.filter(c=>c[k]).length;return v?[...propRow(l,v,T.length),v]:null}).filter(Boolean).sort((a,b)=>b[1]-a[1]).map(r=>{r[2]=pct(r[7],T.length)+" · "+r[7];return r}),"var(--mint)",100)})(),"share of written dreams")
+  +sec("People in your dreams",or(topNames("people"),"var(--pink)"),"dreams")
+  +sec("Places in your dreams",or(topNames("places"),"var(--vio)"),"dreams")
+  +sec("Dream duration",ofRated(DURS,"duration","#ff6a1f",DR),"of rated dreams"))
+  +GR("g-sleep","Sleep & setup","recall, clarity and the night around it",""
+  +sec("Recall rate by evening before",recallBy(EVENING,(e,k)=>e.evening.includes(k)),"recall · nights")
+  +sec("Recall rate by how you woke",recallBy(WOKEBY,(e,k)=>e.wokeBy===k),"recall · nights")
+  +sec("Recall rate by sleep length",recallBy(SL,(e,k)=>slOf(e)===k),"recall · nights")
+  +sec("Recall rate by stress the day before",recallBy(STRESS.map((l,i)=>[i+1,(i+1)+" · "+l]),(e,k)=>e.stress===k),"recall · nights")
+  +sec("Clarity by time before writing",avgBy(DELAY,(e,k)=>e.delay===k),"average · dreams")
+  +sec("Clarity by social media first",avgBy(WBTB,(e,k)=>e.socialFirst===k),"average · dreams")
+  +sec("Recall rate by moon phase",recallBy(PHASES.map(p=>[p,p]),(e,k)=>moonOf(e.wake).phase===k),"recall · nights")
+  +sec("Before falling asleep",or(L.length?PREPS.map(([k,l])=>{const v=L.filter(e=>e.prep.includes(k)).length;return [l,v,pct(v,L.length)]}).filter(r=>r[1]):[],"var(--pink)"),"share of nights")
+  +sec("Day residue",ofRated(WBTB,"residue","var(--warn)"),"of rated")
+  +sec("Feeling on waking",ofRated(WAKES,"waking","var(--pink)",L),"of rated")
+  +sec("Waking up more than once in the morning",(()=>{const W=L.filter(e=>e.waking||e.rewakes.length);if(!W.length)return `<p class="note" style="margin:0">Log how you felt on waking to see this.</p>`;const c=[1,2,3].map(k=>W.filter(e=>Math.min(3,1+e.rewakes.length)===k).length);return barRows([["Once",c[0]/W.length*100,`${pct(c[0],W.length)} · ${c[0]}`],["Twice",c[1]/W.length*100,`${pct(c[1],W.length)} · ${c[1]}`],["3 times or more",c[2]/W.length*100,`${pct(c[2],W.length)} · ${c[2]}`]],"var(--acc)")})(),"of mornings")
+  +sec("Feeling on the last waking",(()=>{const M=L.filter(e=>e.rewakes.length&&e.rewakes[e.rewakes.length-1].feeling);if(!M.length)return `<p class="note" style="margin:0">Shows up once you log a morning with more than one waking.</p>`;return barRows(WAKES.map(([k,l])=>{const n=M.filter(e=>e.rewakes[e.rewakes.length-1].feeling===k).length;return [l,n/M.length*100,`${pct(n,M.length)} · ${n}`]}).filter(r=>parseInt(r[2].split("·")[1])>0),"var(--pink)")})(),"mornings woken more than once"));
+}
+/* ---------- Patterns: overview (weekly wrap style) + deep stats ---------- */
+let SP={k:"week",off:0},SV=null,STAB="over",INS=[];
+const sYmd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MONL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function pRange(k,off){const now=new Date();now.setHours(12,0,0,0);let s,e;
+  if(k==="week"){const dow=(now.getDay()+6)%7;s=new Date(now);s.setDate(now.getDate()-dow-7*off);e=new Date(s);e.setDate(s.getDate()+6)}
+  else if(k==="month"){s=new Date(now.getFullYear(),now.getMonth()-off,1,12);e=new Date(now.getFullYear(),now.getMonth()-off+1,0,12)}
+  else if(k==="year"){s=new Date(now.getFullYear()-off,0,1,12);e=new Date(now.getFullYear()-off,11,31,12)}
+  else return {s:"0000-00-00",e:"9999-99-99",label:"All time",sub:"everything logged",in:"so far",k};
+  const rng=s.getMonth()===e.getMonth()?`${s.getDate()}–${e.getDate()} ${MON[e.getMonth()]}`:`${s.getDate()} ${MON[s.getMonth()]} – ${e.getDate()} ${MON[e.getMonth()]}`;
+  let label,sub,inw;
+  if(k==="week"){label=off===0?"This week":off===1?"Last week":rng;sub=off<2?rng:String(s.getFullYear());inw=off===0?"this week":off===1?"last week":"in "+rng}
+  else if(k==="month"){label=off===0?"This month":MONL[s.getMonth()];sub=off===0?`${MONL[s.getMonth()]} ${s.getFullYear()}`:String(s.getFullYear());inw=off===0?"this month":"in "+MONL[s.getMonth()]}
+  else {label=off===0?"This year":String(s.getFullYear());sub=off===0?String(s.getFullYear()):"";inw=off===0?"this year":"in "+s.getFullYear()}
+  return {s:sYmd(s),e:sYmd(e),label,sub,in:inw,k}}
+function pStats(P){const DRp=P.filter(e=>!e.noRecall).flatMap(e=>dreamsOf(e).map(d=>Object.assign(d,{night:e})));
+  const rank=(get,label)=>{const c={},nm={};for(const d of DRp)for(const x of dedupe(get(d)||[])){const k=fkey(x);nm[k]=nm[k]||label(x);c[k]=(c[k]||0)+1}
+    return Object.keys(c).sort((a,b)=>c[b]-c[a]||String(nm[a]).localeCompare(nm[b])).map(k=>({k,name:nm[k],n:c[k]}))};
+  const words=DRp.reduce((a,d)=>a+((d.text||"").match(/\S+/g)||[]).length,0);
+  const emo=rank(d=>d.emotions,k=>N.emotions[k]||k).map(x=>Object.assign(x,{c:EC[x.k]||"var(--acc)"}));
+  const CL=Object.fromEntries(CODES.map(([k,l])=>[k,l]));
+  const themes=rank(d=>Object.keys(codeText(d.text)),k=>CL[k]||k);
+  const lucid=DRp.filter(d=>(d.lucidity||0)>=3),rated=DRp.filter(d=>d.lucidity!=null);
+  const maxLuc=rated.length?Math.max(...rated.map(d=>d.lucidity)):null;
+  return {P,DRp,nights:P.length,dreamNights:P.filter(e=>!e.noRecall).length,words,emo,people:rank(d=>d.people,x=>x),places:rank(d=>d.places,x=>x),themes,lucid,rated,maxLuc}}
+const plural2=(n,w,ws)=>`${n.toLocaleString("en-GB")} ${n===1?w:(ws||w+"s")}`;
+const initial=s=>esc((String(s).trim()[0]||"?").toUpperCase());
+function moveTag(list,prev,i){if(!prev)return "";const j=prev.findIndex(x=>x.k===list[i].k);if(j<0)return `<i class="mv mnew">new</i>`;if(j>i)return `<i class="mv mup">▲ ${j-i}</i>`;if(j<i)return `<i class="mv mdn">▼ ${i-j}</i>`;return `<i class="mv">–</i>`}
+function insights(S,R){const out=[],first=d=>(d.text||"").trim().split(/\n/)[0].slice(0,90);
+  if(S.words)out.push({bg:"var(--newg)",fg:"var(--on)",kick:R.label,big:plural2(S.words,"word"),small:"written about your dreams",foot:`${plural2(S.DRp.length,"dream")} over ${plural2(S.dreamNights,"night")}`});
+  if(S.emo[0]){const e=S.emo[0];out.push({bg:`linear-gradient(160deg,color-mix(in oklab,${e.c} 92%,#fff),${e.c})`,fg:"#0a0808",kick:"Most felt",big:Math.round(e.n/S.DRp.length*100)+"%",small:`of your dreams carried ${e.name.toLowerCase()}`,foot:S.emo[1]?`then ${S.emo[1].name.toLowerCase()}${S.emo[2]?` and ${S.emo[2].name.toLowerCase()}`:""}`:""})}
+  if(S.lucid.length){const best=S.lucid.slice().sort((a,b)=>b.lucidity-a.lucidity)[0];out.push({bg:"linear-gradient(160deg,var(--pink),var(--vio))",fg:"#0a0808",kick:"Awake inside",big:S.lucid.length+"× lucid",small:`best: ${LUC[best.lucidity].toLowerCase()}`,foot:fmtDay(parseDay(best.night.wake))})}
+  else if(S.maxLuc!=null&&S.maxLuc>0)out.push({bg:"linear-gradient(160deg,var(--vio),var(--cyan))",fg:"#0a0808",kick:"Getting closer",big:LUCS[S.maxLuc],small:"your highest lucidity this period",foot:"3 counts as lucid"});
+  const viv=S.DRp.filter(d=>d.clarity&&(d.text||"").trim()).sort((a,b)=>b.clarity-a.clarity)[0];
+  if(viv&&viv.clarity>=3)out.push({bg:"linear-gradient(160deg,var(--cyan),var(--mint))",fg:"#0a0808",kick:"Most vivid",big:CLA[viv.clarity-1],small:`“${first(viv)}${(viv.text||"").length>90?"…":""}”`,foot:fmtDay(parseDay(viv.night.wake))});
+  const busy=S.P.filter(e=>!e.noRecall).map(e=>[e,dreamsOf(e).length]).sort((a,b)=>b[1]-a[1])[0];
+  if(busy&&busy[1]>=2)out.push({bg:"linear-gradient(160deg,var(--warn),var(--acc))",fg:"#0a0808",kick:"Busiest night",big:plural2(busy[1],"dream"),small:"remembered from one night",foot:fmtDay(parseDay(busy[0].wake))});
+  if(S.people[0])out.push({bg:"linear-gradient(160deg,var(--acc),var(--pink))",fg:"#0a0808",kick:"Most dreamed about",big:S.people[0].name,small:`showed up in ${plural2(S.people[0].n,"dream")}`,foot:S.people[1]?`next: ${S.people[1].name}`:""});
+  if(S.nights>=3){const r=Math.round(S.dreamNights/S.nights*100);out.push({bg:"linear-gradient(160deg,var(--mint),var(--warn))",fg:"#0a0808",kick:"Recall",big:r+"%",small:"of logged nights brought back a dream",foot:`${S.dreamNights} of ${S.nights} nights`})}
+  if(S.themes[0])out.push({bg:"linear-gradient(160deg,var(--vio),var(--pink))",fg:"#0a0808",kick:"Top theme",big:S.themes[0].name,small:`in ${plural2(S.themes[0].n,"dream")}, from the words you used`,foot:S.themes[1]?`then ${S.themes[1].name.toLowerCase()}`:""});
+  if(S.places[0])out.push({bg:"linear-gradient(160deg,var(--cyan),var(--vio))",fg:"#0a0808",kick:"Where you went",big:S.places[0].name,small:`the place of ${plural2(S.places[0].n,"dream")}`,foot:""});
+  return out}
+const cardHTML=(c,i,big)=>`<button class="icard${big?" big":""}" ${i!=null?`data-ins="${i}"`:""} style="--ib:${c.bg};--if:${c.fg}"><span class="ik">${esc(c.kick)}</span><b class="ibig">${esc(c.big)}</b><span class="ism">${esc(c.small)}</span>${c.foot?`<span class="ift">${esc(c.foot)}</span>`:""}</button>`;
+function overviewHTML(L){const R=pRange(SP.k,SP.off),P=L.filter(e=>e.wake>=R.s&&e.wake<=R.e),S=pStats(P);
+  const PR=SP.k==="all"?null:pRange(SP.k,SP.off+1),PS=PR?pStats(L.filter(e=>e.wake>=PR.s&&e.wake<=PR.e)):null;
+  const head=`<div class="phead"><div><h3>${esc(R.label)}</h3><span>${esc(R.sub)}</span></div>${SP.k==="all"?"":`<div class="pnav"><button class="ib" data-step="1" aria-label="Earlier"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib" data-step="-1" aria-label="Later" ${SP.off===0?"disabled":""}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`}</div>
+  <div class="seg pchips">${[["week","Week"],["month","Month"],["year","Year"],["all","All time"]].map(([k,l])=>`<button class="chip" data-per="${k}" aria-pressed="${SP.k===k}">${l}</button>`).join("")}</div>`;
+  if(SV){const back=`<button class="sback" data-back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${esc(R.label)}</button>`;
+    const rankList=(list,prev,kind,unit)=>list.length?`<ol class="rank">${list.slice(0,20).map((x,i)=>`<li><span class="rk">${i+1}</span>${kind==="emo"?`<span class="av blob" style="--c:${x.c}"></span>`:`<span class="av" style="--c:${kind==="place"?"var(--vio)":kind==="theme"?"var(--mint)":"var(--pink)"}">${initial(x.name)}</span>`}<span class="nm">${esc(x.name)}<small>${plural2(x.n,unit)} · ${pct(x.n,S.DRp.length)}</small></span>${moveTag(list,prev,i)}</li>`).join("")}</ol>`:`<p class="note">Nothing here ${esc(R.in)}.</p>`;
+    const H=(pre,em,post)=>`<h3 class="dhead">${pre} <em>${em}</em> ${post}</h3>`;
+    let body="";
+    if(SV==="dreams")body=H("You remembered",plural2(S.DRp.length,"dream"),`over ${plural2(S.dreamNights,"night")} ${R.in}.`)+(P.length?`<div class="list">${listHTML(P.slice().sort((a,b)=>b.wake.localeCompare(a.wake)),[],false)}</div>`:"");
+    if(SV==="emo")body=H("You felt",plural2(S.emo.length,"emotion"),`${R.in}.`)+rankList(S.emo,PS&&PS.emo,"emo","dream");
+    if(SV==="people")body=H("You dreamed about",plural2(S.people.length,"person","people"),`${R.in}.`)+rankList(S.people,PS&&PS.people,"person","dream");
+    if(SV==="places")body=H("You went to",plural2(S.places.length,"place"),`${R.in}.`)+rankList(S.places,PS&&PS.places,"place","dream");
+    if(SV==="themes")body=H("Your dreams touched",plural2(S.themes.length,"theme"),`${R.in}.`)+rankList(S.themes,PS&&PS.themes,"theme","dream")+`<p class="note">Themes are spotted from the words in your dream text.</p>`;
+    if(SV==="lucid"){const LN=P.filter(e=>(nightLuc(e)||0)>=3);body=H("You were lucid in",plural2(S.lucid.length,"dream"),`${R.in}.`)+(S.rated.length?`<p class="note">${S.rated.length} rated · ${pct(S.lucid.length,S.rated.length)} of them lucid (3+).</p>`:"")+(LN.length?`<div class="list">${listHTML(LN,[],false)}</div>`:"")}
+    return head+back+`<p class="dkick">${esc(R.label)}${R.sub?" · "+esc(R.sub):""}</p>`+body}
+  INS=insights(S,R);
+  const tile=(drill,lab,inner,cls="")=>`<button class="tile ${cls}" data-drill="${drill}"><span class="tl">${lab}<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>${inner}</button>`;
+  const e0=S.emo[0],p0=S.people[0],pl0=S.places[0],t0=S.themes[0];
+  const bento=P.length?`<div class="bento">
+    ${tile("dreams","Dreams",`<b class="tnum">${S.DRp.length}</b><span class="tsub">${plural2(S.dreamNights,"night")} · ${plural2(S.words,"word")}</span>`,"t-hero")}
+    ${tile("emo","Top emotion",e0?`<span class="blob big" style="--c:${e0.c}"></span><span class="tname">${esc(e0.name)}</span><span class="tsub">${plural2(e0.n,"dream")}</span>`:`<span class="tsub">none picked yet</span>`)}
+    ${tile("people","Top person",p0?`<span class="av big" style="--c:var(--pink)">${initial(p0.name)}</span><span class="tname">${esc(p0.name)}</span><span class="tsub">${plural2(p0.n,"dream")}</span>`:`<span class="tsub">no people tagged</span>`)}
+    ${tile("places","Top place",pl0?`<span class="av big" style="--c:var(--vio)">${initial(pl0.name)}</span><span class="tname">${esc(pl0.name)}</span><span class="tsub">${plural2(pl0.n,"dream")}</span>`:`<span class="tsub">no places tagged</span>`)}
+    ${tile("lucid","Lucid",`<b class="tnum">${S.lucid.length}</b><span class="tsub">${S.maxLuc!=null?"best: "+esc(LUCS[S.maxLuc].toLowerCase()):"not rated"}</span>`)}
+    ${tile("themes","Top theme",t0?`<span class="tname">${esc(t0.name)}</span><span class="tsub">${plural2(t0.n,"dream")}</span>`:`<span class="tsub">write a little more</span>`)}
+  </div>`:`<div class="empty" style="padding:26px 0"><b>Nothing logged ${esc(R.in)}.</b>Pick another period, or look at the past weeks below.</div>`;
+  const ins=INS.length?`<h4 class="ovh">Your insights</h4><div class="ins">${INS.map((c,i)=>cardHTML(c,i)).join("")}</div>`:"";
+  // past weeks with entries
+  const weeks=[];for(let o=0;o<52&&weeks.length<10;o++){const r=pRange("week",o);const W=L.filter(e=>e.wake>=r.s&&e.wake<=r.e);if(W.length){const st=pStats(W);weeks.push([o,r,st])}}
+  const past=weeks.length?`<h4 class="ovh">Past weeks</h4><div class="weeks">${weeks.map(([o,r,st])=>{const e=st.emo[0];return `<button class="wk${SP.k==="week"&&SP.off===o?" on":""}" data-wk="${o}"><span class="sw" style="background:${e?e.c:"var(--edge)"}"></span><span class="wt">${esc(o<2?r.label:r.label)}<small>${o<2?esc(r.sub)+" · ":""}${e?esc(e.name):"no emotions"} · ${plural2(st.DRp.length,"dream")}</small></span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`}).join("")}</div>`:"";
+  return head+bento+ins+`<h4 class="ovh">Your nights <span class="hint">last 12 weeks</span></h4>${calHTML(L)}`+past+`<button class="tolab" data-tab="deep">Open the deep stats<span>confidence intervals, comparisons, questionnaire</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`}
+function renderStats(){const L=live();
+  if(!L.length){$("statBody").innerHTML=`<div class="empty"><b>No patterns yet.</b>They appear here once entries are logged.</div>`;return}
+  $("statBody").innerHTML=`<div class="stabs" role="tablist">${[["over","Overview"],["deep","Deep stats"]].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${STAB===k}">${l}</button>`).join("")}</div>`+(STAB==="over"?`<div class="ov">${overviewHTML(L)}</div>`:deepHTML(L))}
+function openStats(){SV=null;renderStats();openSheet($("stats"))}
+$("statBody").addEventListener("click",ev=>{const t=ev.target.closest("button,[data-jump]");if(!t)return;
+  if(t.dataset.tab){STAB=t.dataset.tab;SV=null;renderStats();window.scrollTo(0,0);return}
+  if(t.dataset.per){SP={k:t.dataset.per,off:0};renderStats();return}
+  if(t.dataset.step){SP.off=Math.max(0,SP.off+Number(t.dataset.step));renderStats();return}
+  if(t.dataset.wk){SP={k:"week",off:Number(t.dataset.wk)};SV=null;renderStats();window.scrollTo(0,0);return}
+  if(t.dataset.drill){SV=t.dataset.drill;renderStats();window.scrollTo(0,0);return}
+  if(t.hasAttribute("data-back")){SV=null;renderStats();window.scrollTo(0,0);return}
+  if(t.dataset.ins!=null&&!t.classList.contains("big")){openStory(Number(t.dataset.ins));return}
+  if(t.dataset.jump){const g=document.getElementById(t.dataset.jump);if(g)window.scrollTo({top:g.getBoundingClientRect().top+window.scrollY-90,behavior:"smooth"});return}
+  if(t.classList.contains("band")&&t.dataset.id){openEditor(t.dataset.id)}});
+/* insight card -> 1080x1920 image for Instagram Stories (shared through the iPhone share sheet) */
+let STORY_FILE=null,STORY_FOR=-1;
+function cssRGB(tok){const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");x.fillStyle="#000";try{x.fillStyle=tok.trim()}catch(e){}x.fillRect(0,0,1,1);const d=x.getImageData(0,0,1,1).data;return `rgb(${d[0]},${d[1]},${d[2]})`}
+function splitTop(s){const out=[];let d=0,cur="";for(const ch of s){if(ch==="(")d++;if(ch===")")d--;if(ch===","&&d===0){out.push(cur);cur=""}else cur+=ch}if(cur.trim())out.push(cur);return out.map(x=>x.trim())}
+function parseGrad(str){const m=str.match(/linear-gradient\((.*)\)\s*$/s);if(!m)return {ang:160,stops:[[cssRGB(str),0]]};
+  const parts=splitTop(m[1]);let ang=180;if(/deg|^to |^in /.test(parts[0])){const a=parts.shift().match(/(-?[\d.]+)deg/);if(a)ang=+a[1]}
+  const stops=parts.map((p,i,arr)=>{const q=p.match(/\s([\d.]+)%\s*$/);const col=q?p.slice(0,q.index):p;return [cssRGB(col),q?+q[1]/100:arr.length>1?i/(arr.length-1):0]});return {ang,stops}}
+function wrapLines(x,text,maxW){const words=String(text).split(/\s+/);const lines=[];let cur="";for(const w of words){const t=cur?cur+" "+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
+async function storyBlob(i){const c=INS[i];if(!c)return null;
+  const probe=document.createElement("button");probe.className="icard";probe.style.cssText=`--ib:${c.bg};--if:${c.fg};position:fixed;left:-9999px;top:0`;document.body.appendChild(probe);
+  const cs=getComputedStyle(probe),bgStr=cs.backgroundImage!=="none"?cs.backgroundImage:cs.backgroundColor,fg=cssRGB(cs.color);probe.remove();
+  try{await document.fonts.ready}catch(e){}
+  const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const {ang,stops}=parseGrad(bgStr);const r=ang*Math.PI/180,dx=Math.sin(r),dy=-Math.cos(r),L=Math.abs(W*dx)+Math.abs(H*dy);
+  const g=x.createLinearGradient(W/2-dx*L/2,H/2-dy*L/2,W/2+dx*L/2,H/2+dy*L/2);for(const [col,p] of stops)g.addColorStop(Math.min(1,Math.max(0,p)),col);
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // riso halftone, growing toward the lower right
+  x.fillStyle="rgba(0,0,0,.26)";for(let yy=0;yy<H;yy+=14)for(let xx=0;xx<W;xx+=14){const t=(xx/W*0.45+yy/H*0.9)-0.55;if(t<=0)continue;x.beginPath();x.arc(xx+7,yy+7,Math.min(4.2,t*9),0,6.283);x.fill()}
+  const F=getComputedStyle(document.documentElement).getPropertyValue("--sans")||"Helvetica,Arial,sans-serif";
+  x.fillStyle=fg;x.textBaseline="alphabetic";
+  x.globalAlpha=.75;x.font=`700 46px ${F}`;x.fillText(c.kick,90,200);x.globalAlpha=1;
+  // big text: shrink until it fits in three lines
+  let size=250,lines;do{x.font=`800 ${size}px ${F}`;lines=wrapLines(x,c.big,W-180);size-=10}while((lines.length>3||lines.some(l=>x.measureText(l).width>W-180))&&size>90);size+=10;
+  x.font=`600 64px ${F}`;const sm=wrapLines(x,c.small,W-180);x.font=`500 44px ${F}`;const ft=c.foot?wrapLines(x,c.foot,W-180):[];
+  let y=H-330-ft.length*58-sm.length*78;
+  x.font=`800 ${size}px ${F}`;x.save();if(x.letterSpacing!==undefined)x.letterSpacing=`${-size*0.05}px`;
+  for(let k=lines.length-1;k>=0;k--){x.fillText(lines[k],86,y-(lines.length-1-k)*size*.92)}x.restore();
+  y+=96;x.font=`600 64px ${F}`;for(const l of sm){x.fillText(l,90,y);y+=78}
+  x.globalAlpha=.75;x.font=`500 44px ${F}`;y+=6;for(const l of ft){x.fillText(l,90,y);y+=58}x.globalAlpha=1;
+  // signature: the dotted sigil and the name
+  const lg=getComputedStyle(document.querySelector("header .logo")).getPropertyValue("--lg").trim().replace(/^url\(["']?|["']?\)$/g,"");
+  if(lg){try{const im=new Image();im.src=lg;await im.decode();const s2=document.createElement("canvas");s2.width=im.width;s2.height=im.height;const y2=s2.getContext("2d");y2.drawImage(im,0,0);y2.globalCompositeOperation="source-in";y2.fillStyle=fg;y2.fillRect(0,0,s2.width,s2.height);
+    const h=120,w=h*im.width/im.height;x.drawImage(s2,90,H-200,w,h);x.font=`800 54px ${F}`;x.fillText("Night Log",90+w+26,H-122)}catch(e){x.font=`800 54px ${F}`;x.fillText("Night Log",90,H-122)}}
+  return await new Promise(res=>cv.toBlob(res,"image/png"))}
+async function prepStory(i){STORY_FILE=null;STORY_FOR=i;try{const b=await storyBlob(i);if(STORY_FOR===i&&b)STORY_FILE=new File([b],`night-log-${(INS[i].kick||"insight").toLowerCase().replace(/[^a-z0-9]+/g,"-")}.png`,{type:"image/png"})}catch(e){}}
+function shareStory(){const f=STORY_FILE;if(!f){toast("One moment, making the image…");prepStory(SI).then(()=>{if(STORY_FILE)toast("Ready, tap Share again")});return}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Image saved. Add it to your story from Photos")}
+/* full-screen insight, tap sides to move, share as text */
+let SI=0;
+function openStory(i){SI=i;paintStory();$("story").classList.add("on");haptic()}
+function paintStory(){const c=INS[SI];if(!c)return;$("storyBars").innerHTML=INS.map((_,i)=>`<i class="${i<=SI?"on":""}"></i>`).join("");$("storyCard").innerHTML=cardHTML(c,null,true);prepStory(SI)}
+$("story").addEventListener("click",ev=>{if(ev.target.closest("#storyClose")){$("story").classList.remove("on");return}
+  if(ev.target.closest("#storyShare")){shareStory();return}
+  const x=ev.clientX/window.innerWidth;if(x<.33)SI=Math.max(0,SI-1);else if(SI<INS.length-1)SI++;else{$("story").classList.remove("on");return}paintStory()});
+
+$("bStats").onclick=openStats;
+
+/* export */
+const ex=store.get("nightlog.export",{fmt:"csv",rng:"all",text:true,from:"",to:""});
+const FMTS=[["csv","CSV · nights","One row per night: sleep, setup and a summary of its dreams (highest lucidity, all emotions, people and places). Opens in Sheets, Excel, Python or R."],["dreams","CSV · dreams","One row per dream, with its night's sleep and setup repeated next to it and a night_id to join on. Use this for lucidity, emotions, content and LuCiD."],["json","JSON","Complete backup. Import it here to restore."],["md","Markdown","Readable text, one entry after another."]];
+const RNGS=[["all","All"],["30","Last 30 days"],["year","This year"],["custom","Custom"]];
+const segHTML=(list,v)=>list.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${v===k}">${l}</button>`).join("");
+function picked(){const L=live().slice().reverse();const t=new Date();let a="",b="9999";
+  if(ex.rng==="30"){const d=new Date(t);d.setDate(d.getDate()-30);a=ymd(d)}else if(ex.rng==="year")a=t.getFullYear()+"-01-01";else if(ex.rng==="custom"){a=ex.from||"";b=ex.to||"9999"}
+  return L.filter(e=>e.wake>=a&&e.wake<=b)}
+function paintExp(){
+  $("fmt").innerHTML=segHTML(FMTS,ex.fmt);$("fmtNote").textContent=FMTS.find(f=>f[0]===ex.fmt)[2];
+  $("rng").innerHTML=segHTML(RNGS,ex.rng);$("custom").style.display=ex.rng==="custom"?"flex":"none";$("from").value=ex.from;$("to").value=ex.to;
+  $("inc").innerHTML=`<button class="chip" data-k="text" aria-pressed="${ex.text}">Dream text</button>`;
+  const n=picked().length;$("expCount").textContent=n+" entr"+(n===1?"y":"ies");
+  const lb=store.get("nightlog.lastBackup",null),le=store.get("nightlog.lastExport",null);
+  $("lastBackup").textContent=(lb?`Last full backup ${fmtDay(new Date(lb))} ${new Date(lb).getFullYear()}.`:"No full backup yet.")+" A full backup is JSON, all entries, with dream text."+(le&&le!==lb?` Last export of any kind ${fmtDay(new Date(le))}.`:"");
+  const full=ex.fmt==="json"&&ex.text&&ex.rng==="all";if(ex.fmt==="json")$("fmtNote").textContent=full?"Complete backup. Import it here to restore.":"Not a full backup: "+(ex.text?"":"dream text is left out")+(ex.text||ex.rng==="all"?"":" and ")+(ex.rng==="all"?"":"only part of the journal is included")+".";
+  store.set("nightlog.export",ex);if(status.m)status(status.m);
+}
+$("fmt").onclick=e=>{const b=e.target.closest(".chip");if(b){ex.fmt=b.dataset.k;paintExp()}};
+$("rng").onclick=e=>{const b=e.target.closest(".chip");if(b){ex.rng=b.dataset.k;paintExp()}};
+$("inc").onclick=e=>{if(e.target.closest(".chip")){ex.text=!ex.text;paintExp()}};
+$("from").onchange=()=>{ex.from=$("from").value;paintExp()};$("to").onchange=()=>{ex.to=$("to").value;paintExp()};
+const csvq=v=>{v=v==null?"":String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const names=(f,arr)=>(arr||[]).map(k=>N[f][k]||k).join("|");
+const onehot=(prefix,list,arr)=>list.map(x=>[prefix+x[0],(arr||[]).includes(x[0])?1:0]);
+function usedIn(L,kind){const nm={};for(const e of L)for(const n of nightUnion(e,kind)){const k=fkey(n);if(k&&!nm[k])nm[k]=n}const pre=kind==="people"?"person_":"place_",used=new Set();
+  return Object.keys(nm).sort().map(k=>{let c=pre+(k.replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")||"x"),b=c,i=2;while(used.has(c))c=b+"_"+i++;used.add(c);return [k,c]})}
+function build(){
+  const L=picked(),T=ex.text,MAXW=Math.max(0,...L.map(e=>(e.rewakes||[]).length)),PPN={people:usedIn(L,"people"),places:usedIn(L,"places")},OLDP=L.some(e=>e.phoneFirst),OLD=L.some(e=>e.trigger||(e.markers||[]).length||(e.beings||[]).length||(e.beingColours||[]).length);
+  if(ex.fmt==="json")return {name:"json",mime:"application/json",data:JSON.stringify({app:"night-log",version:5,exportedAt:isoLocal(new Date()),library:{people:libList("people").map(x=>x[0]),places:libList("places").map(x=>x[0]),hidden:lib.hidden},entries:L.map(e=>{const o=clone(e);if(!T){delete o.text;if(o.precog)delete o.precog.snapshot}const mo=moonOf(e.wake);o.moonPhase=mo.phase;o.moonIllumination=mo.illum;o.moonAgeDays=mo.age;o.season=seasonOf(e.wake);return o})},null,2)};
+  const nightCols=e=>{const c=new Date(e.createdAt),mo=moonOf(e.wake);return [["night_of",e.wake],["moon_phase",mo.phase],["moon_illumination_pct",mo.illum],["moon_age_days",mo.age],["season",seasonOf(e.wake)],["started_writing_at",e.startedAt||""],["created_at",e.createdAt],["updated_at",e.updatedAt],["weekday",parseDay(e.wake).toLocaleDateString("en-GB",{weekday:"short"})],["log_hour",c.getHours()],["write_seconds",e.writeSecs??""]]};
+  const sleepCols=e=>[["dreams_in_entry",e.noRecall?0:(e.count??"")],["waking_feeling",N.waking[e.waking]||""],["wakings_count",e.waking||e.rewakes.length?1+e.rewakes.length:""],["waking_1_time",e.firstWake||""],...Array.from({length:MAXW},(_,k)=>[[`waking_${k+2}_time`,(e.rewakes[k]||{}).time||""],[`waking_${k+2}_feeling`,N.waking[(e.rewakes[k]||{}).feeling]||""]]).flat(),["last_waking_feeling",N.waking[e.rewakes.length?e.rewakes[e.rewakes.length-1].feeling:e.waking]||""],
+      ["bedtime",e.bedtime||""],["wake_time",lastUp(e)],["sleep_minutes",sleepMin(e)??""],["woke_by",N.wokeBy[e.wokeBy]||""],["awakenings",e.awakenings??""],["sleep_quality",e.quality??""],["wbtb",e.wbtb||""],["position",N.position[e.position]||""],
+      ["intention",names("intention",e.intention)],...onehot("int_",INTS,e.intention),["preparation",names("prep",e.prep)],...onehot("prep_",PREPS,e.prep),["evening_before",names("evening",e.evening)],...onehot("eve_",EVENING,e.evening),["minutes_before_writing",N.delay[e.delay]||""],["scrolled_social_first",e.socialFirst||""],...(OLDP?[["moved_or_phone_first",e.phoneFirst||""]]:[]),["stress_prev_day",e.stress??""],["day_residue",e.residue||""]];
+  const emoCols=(ems,ints)=>{const v=Object.values(ints);return [["emotions",names("emotions",ems)],["primary_emotion",N.emotions[ems[0]]||""],["emotion_count",ems.length],...onehot("emo_",EMOS,ems),["emotion_intensity_max",v.length?Math.max(...v):""],["emotion_intensity_mean",v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2):""],...EMOS.map(([k])=>["emoint_"+k,ints[k]??""])]};
+  const ppCols=(pp,pl)=>[["people",pp.join("|")],["people_count",pp.length],...PPN.people.map(([k,col])=>[col,pp.some(n=>fkey(n)===k)?1:0]),["places",pl.join("|")],["places_count",pl.length],...PPN.places.map(([k,col])=>[col,pl.some(n=>fkey(n)===k)?1:0])];
+  const codeCols=txt=>{const cc=codeText(txt);return [...CODES.map(([k])=>["code_"+k,cc[k]||0]),["code_total",Object.values(cc).reduce((a,b)=>a+b,0)]]};
+  const pcCols=e=>[["precog_marked",e.precog?1:0],["precog_status",e.precog?(PCSTAT.find(x=>x[0]===e.precog.status)||[,""])[1]:""],["precog_locked_at",e.precog?e.precog.markedAt||"":""],["precog_event_date",e.precog?e.precog.eventDate||"":""],["precog_event",e.precog?e.precog.note||"":""],["precog_resolved_at",e.precog?e.precog.resolvedAt||"":""],["precog_fingerprint",e.precog?e.precog.hash||"":""],["precog_locked_text",e.precog&&T?e.precog.snapshot||"":""]];
+  const mx=(DS,f)=>{const v=DS.map(d=>d[f]).filter(x=>x!=null);return v.length?Math.max(...v):""},mean=(DS,f)=>{const v=DS.map(d=>d[f]).filter(x=>x!=null);return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2):""};
+  const toCSV=rows=>{const H=rows[0].map(x=>x[0]);return "﻿"+[H.map(csvq).join(","),...rows.map(r=>r.map(x=>csvq(x[1])).join(","))].join("\r\n")};
+  if(ex.fmt==="csv"){
+    const row=e=>{const DS=dreamsOf(e),UE=nightUnion(e,"emotions"),UK=nightUnion(e,"kinds"),EI={};for(const d of DS)for(const k in d.emoInt||{})EI[k]=Math.max(EI[k]||0,d.emoInt[k]);const ML=nightLuc(e);return [
+      ["id",e.id],...nightCols(e),["no_recall",e.noRecall?1:0],["dreams_written",DS.length],["types",names("kinds",UK)],...onehot("type_",KINDS,UK),
+      ["lucidity_max",ML??""],["lucidity_max_label",ML!=null?LUC[ML]:""],["any_lucid",ML==null?"":ML>=3?1:0],["insight_max",mx(DS,"insight")],["control_max",mx(DS,"control")],["waking_memory_max",mx(DS,"wakingMemory")],["clarity_mean",mean(DS,"clarity")],["bizarreness_mean",mean(DS,"bizarre")],
+      ...emoCols(UE,EI),["lucid_questionnaires_complete",DS.filter(d=>lqDone(d)===28).length],...codeCols(nightText(e)),...ppCols(nightUnion(e,"people"),nightUnion(e,"places")),
+      ["durations",DS.map(d=>N.duration[d.duration]||"").filter(Boolean).join("|")],["message",e.message||""],...sleepCols(e),...pcCols(e),["word_count",words(nightText(e))],["source",e.source||"night-log"],["legacy_title",e.legacyTitle||""],
+      ...(OLD?[["lucid_trigger_v2",e.trigger||""],["markers_v2",(e.markers||[]).join("|")],["beings_v2",(e.beings||[]).join("|")],["being_colours_v2",(e.beingColours||[]).join("|")]]:[]),...(T?[["text",DS.length>1?DS.map((d,i)=>`[Dream ${i+1}] `+(d.text||"")).join("\n\n"):nightText(e)]]:[])]};
+    const rows=L.map(row);return {name:"csv",mime:"text/csv",data:toCSV(rows.length?rows:[row(norm({id:"",wake:ymd(new Date()),createdAt:isoLocal(new Date())}))]).split("\r\n").slice(0,rows.length?undefined:1).join("\r\n")};
+  }
+  if(ex.fmt==="dreams"){
+    const row=(e,d,i,n)=>[["dream_id",e.id+"_d"+(i+1)],["night_id",e.id],["dream_index",i+1],["dreams_written_that_night",n],["remembered_at_waking",d.wave!=null?d.wave+1:""],...nightCols(e),
+      ["types",names("kinds",d.kinds)],...onehot("type_",KINDS,d.kinds),["lucidity",d.lucidity??""],["lucidity_label",d.lucidity!=null?LUC[d.lucidity]:""],["insight",d.insight??""],["control",d.control??""],["waking_memory",d.wakingMemory??""],["clarity",d.clarity??""],["clarity_label",d.clarity?CLA[d.clarity-1]:""],["bizarreness",d.bizarre??""],["duration",N.duration[d.duration]||""],
+      ...emoCols(d.emotions,d.emoInt||{}),["lucid_items_answered",lqDone(d)],["lucid_rule_dream",lqTarget(e,dreamsOf(e)).i===i?1:0],["lucid_rule_reason",lqTarget(e,dreamsOf(e)).i===i?lqTarget(e,dreamsOf(e)).why:lqDone(d)?"extra":""],["lucid_straightline",lqDone(d)?(lqFlat(d)?1:0):""],["lucid_item_sd",lqSD(d)],...LF.map(([k])=>["lucid_"+k,(v=>v==null?"":v.toFixed(2))(lucidScores(d)[k])]),...LQ.map((_,q)=>["lucid_q"+(q+1),(d.lucidq||{})[q+1]??""]),
+      ...codeCols(d.text),...ppCols(d.people,d.places),["word_count",words(d.text||"")],["message_of_night",e.message||""],...sleepCols(e),["precog_marked",e.precog?1:0],...(T?[["text",d.text||""]]:[])];
+    const rows=L.flatMap(e=>{const DS=dreamsOf(e);return DS.map((d,i)=>row(e,d,i,DS.length))});
+    const empty=row(norm({id:"",wake:ymd(new Date()),createdAt:isoLocal(new Date())}),pickDream(DEF),0,1);
+    return {name:"dreams.csv",mime:"text/csv",data:rows.length?toCSV(rows):toCSV([empty]).split("\r\n")[0]};
+  }
+  const dmeta=d=>[names("kinds",d.kinds).replace(/\|/g,", "),d.lucidity!=null?`Lucidity ${d.lucidity}/5`:"",d.clarity?`Clarity ${d.clarity}/5`:"",d.emotions.map(k=>N.emotions[k]+(d.emoInt&&d.emoInt[k]?` (${INT3[d.emoInt[k]-1][1]})`:"")).join(", "),d.duration?"Duration: "+N.duration[d.duration]:"",d.people.length?"With "+d.people.join(", "):"",d.places.length?"At "+d.places.join(", "):"",d.wave!=null?"Remembered at "+ord(d.wave+1)+" waking":"",d.insight!=null?"Insight "+d.insight+"/5":"",d.control!=null?"Control "+d.control+"/5":"",d.wakingMemory!=null?"Waking memory "+d.wakingMemory+"/5":"",d.bizarre?"Bizarreness "+d.bizarre+"/5":"",(sc=>Object.keys(sc).length?"LuCiD: "+LF.filter(([k])=>sc[k]!=null).map(([k,l])=>l.toLowerCase()+" "+sc[k].toFixed(1)).join(", "):"")(lucidScores(d)),codesLine(d)?"Content (auto): "+codesLine(d):""].filter(Boolean).join(" · ");
+  return {name:"md",mime:"text/markdown",data:"# Night Log\n\n"+L.map(e=>{const c=new Date(e.createdAt),DS=dreamsOf(e);
+    const s=[e.count>1?e.count+" dreams remembered":"",wakeChain(e)?"Woke "+wakeChain(e):e.waking?"Woke "+N.waking[e.waking].toLowerCase():"",e.bedtime?"Bed "+e.bedtime:"",e.rewakes.length?"Wake-ups: "+[e.firstWake||"?",...e.rewakes.map(r=>r.time||"?")].join(", "):"",lastUp(e)?"Up "+lastUp(e):"",e.intention.length?"Intention: "+names("intention",e.intention).replace(/\|/g,", "):"",e.prep.length?"Before sleep: "+names("prep",e.prep).replace(/\|/g,", "):"",e.wbtb?"WBTB: "+e.wbtb:"",e.position?"Position: "+N.position[e.position]:"",sleepMin(e)?"Slept "+hm(sleepMin(e)):"",e.wokeBy?"Woke by: "+N.wokeBy[e.wokeBy].toLowerCase():"",e.awakenings!=null?"Woke in night: "+e.awakenings:"",e.quality?"Sleep quality "+e.quality+"/5":"",e.evening.length?"Evening before: "+names("evening",e.evening).replace(/\|/g,", "):"",e.delay?"Wrote after: "+N.delay[e.delay]:"",e.socialFirst?"Social media first: "+e.socialFirst:"",e.phoneFirst?"Moved/phone first: "+e.phoneFirst:"",e.stress?"Stress day before "+e.stress+"/5":"",e.residue?"Day residue: "+e.residue:""].filter(Boolean).join(" · ");
+    const mo=moonOf(e.wake);const pcl=e.precog?`\n\nPrecognition: ${(PCSTAT.find(x=>x[0]===e.precog.status)||[,"Waiting"])[1]}${e.precog.eventDate?" · event "+e.precog.eventDate:""}${e.precog.note?" · "+e.precog.note:""}${e.precog.markedAt?" · locked "+e.precog.markedAt:""}${e.precog.hash?" · "+e.precog.hash.slice(0,12):""}`:"";
+    const body=e.noRecall?"No recall":DS.length===1?[dmeta(DS[0]),T?DS[0].text||"":""].filter(Boolean).join("\n\n"):DS.map((d,i)=>`### Dream ${i+1}`+(dmeta(d)?"\n\n"+dmeta(d):"")+(T&&d.text?"\n\n"+d.text:"")).join("\n\n");
+    return `## ${e.wake} · logged ${fmtTime(c)} · ${mo.phase} ${mo.illum}% · ${seasonOf(e.wake)}${s?"\n\n"+s:""}${pcl}${e.message?"\n\n> "+e.message:""}\n\n${body}`}).join("\n\n---\n\n")+"\n"};
+}
+let downloads=null,storePersist=null;
+function markExport(){const t=Date.now();store.set("nightlog.lastExport",t);if(ex.fmt==="json"&&ex.text&&ex.rng==="all")store.set("nightlog.lastBackup",t)}
+$("bDl").onclick=async()=>{
+  if(!picked().length){toast("No entries in this range");return}
+  const f=build(),fn=`night-log-${ymd(new Date())}.${f.name}`;
+  try{
+    let file=null;for(const t of [f.mime,"text/plain"]){try{const c=new File([f.data],fn,{type:t});if(navigator.canShare&&navigator.canShare({files:[c]})){file=c;break}}catch(e){}}
+    if(downloads){await downloads.save({filename:fn,data:f.data})}
+    else if(file){await navigator.share({files:[file],title:fn})}
+    else{const u=URL.createObjectURL(new Blob([f.data],{type:f.mime}));const a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    markExport();paintExp();toast("Export ready");
+  }catch(err){if(err&&(err.code==="declined"||err.name==="AbortError")){toast("Not saved");return}$("copybox").value=f.data;$("copybox").classList.add("on");toast("Saving was blocked. Copy the text instead")}
+};
+$("bCopy").onclick=async()=>{if(!picked().length){toast("No entries in this range");return}const f=build();$("copybox").value=f.data;$("copybox").classList.add("on");try{await navigator.clipboard.writeText(f.data);markExport();paintExp();toast("Copied")}catch(e){$("copybox").select();toast("Select all and copy")}};
+$("fileIn").onchange=async()=>{
+  const f=$("fileIn").files[0];if(!f)return;$("impNote").textContent="Reading…";
+  try{const j=JSON.parse(await f.text());let add=0,upd=0,skip=0;const ids=[];
+    const take=e=>{e=norm(e);for(const k of ["moonPhase","moonIllumination","moonAgeDays","season"])delete e[k];const o=entries[e.id];if(!o){entries[e.id]=e;add++;ids.push(e.id)}else if(newer(e.updatedAt,o.updatedAt)){entries[e.id]=e;upd++;ids.push(e.id)}else if(e.updatedAt===o.updatedAt&&!o.text&&e.text){o.text=e.text;if(e.precog&&o.precog&&!o.precog.snapshot)o.precog.snapshot=e.precog.snapshot;upd++;ids.push(e.id)}else skip++};
+    if(Array.isArray(j.dreams)){for(const d of j.dreams){if(typeof d.date!=="number")continue;const c=new Date(978307200000+d.date*1000),iso=isoLocal(c),t=(d.dreamDescription||"").trim();
+      take({id:"dreamy-"+Math.round(d.date),text:t,legacyTitle:(d.dreamTitle||"").trim(),kinds:["dream"],lucidity:d.dreamType==="Lucid Dream"?3:null,wake:ymd(c),createdAt:iso,updatedAt:iso,words:words(t),source:"dreamy"})}}
+    else if(Array.isArray(j.entries)){for(const e of j.entries){if(e&&typeof e.id==="string"&&/^[\w\-.~:@+]+$/.test(e.id)&&e.createdAt&&e.wake)take(e)}}
+    else throw new Error("format");
+    const libNew=j.library&&mergeLib(j.library);if(libNew)saveLib();
+    persist();ids.forEach(push);render();paintExp();
+    $("impNote").textContent=`Imported ${add} new, updated ${upd}, skipped ${skip} already here.`;
+  }catch(e){$("impNote").textContent="That file isn't a Night Log backup or a supported journal export."}
+  $("fileIn").value="";
+};
+$("bExport").onclick=()=>{paintExp();paintThemes();applyDim();$("copybox").classList.remove("on");openSheet($("exp"))};
+
+/* storage: this device first, a private account store when opened inside Claude */
+let coll=null,ready=false;const remote={},queue=new Set();let pumping=false,failed=0;
+function due(){const n=live().length,lb=store.get("nightlog.lastBackup",0);return n>0&&Date.now()-lb>14*864e5}
+function backupNote(){const lb=store.get("nightlog.lastBackup",0);return due()?(lb?`Saved on this phone. Last backup ${Math.floor((Date.now()-lb)/864e5)} days ago, export a JSON copy.`:"Saved on this phone. No backup yet, export a JSON copy."):"Saved on this phone · works offline"}
+function status(mode){
+  const n=queue.size,s=$("status");
+  const txt={local:!lsOk&&idbOk===true?"Quick storage is full, so entries now go to the second copy on this phone. Export a JSON backup.":saveOk()||idbOk===null&&lsOk?backupNote():"Storage is blocked here, entries last until you close the app. Export before leaving.",wait:"Connecting to your private storage…",ok:n?`Syncing ${n}…`:"Saved on this device and privately to your account",off:"Can't reach your account storage right now. Saved on this device."}[mode];
+  s.className="status "+(mode==="ok"?"ok":mode==="local"&&(!lsOk||!saveOk()||due())?"warn":mode==="off"?"warn":"ok");s.querySelector("span").textContent=txt;
+  $("storeNote").textContent=txt+(failed?` ${failed} entr${failed===1?"y":"ies"} could not sync.`:"")+(saveOk()?` Two copies are kept on this phone${idbOk===true?"":" (second copy unavailable here)"}.`:"")+(storePersist===true?" The browser has marked them as protected from automatic clearing.":"")+" Deleting the app from the home screen deletes them too, so keep JSON backups.";status.m=mode;
+}
+function push(id){if(!coll)return;queue.add(id);if(ready)pump()}
+async function pump(){
+  if(pumping)return;pumping=true;
+  while(queue.size){const id=queue.values().next().value;queue.delete(id);const e=entries[id];if(!e)continue;
+    for(let a=0;a<3;a++){try{await coll.doc(id).set(clone(e));remote[id]=e.updatedAt;break}
+      catch(err){const c=err&&err.code;if(c==="unavailable"||c==="resource_exhausted"){await sleep(900*(a+1)+Math.random()*600);continue}if(c==="quota_exceeded")toast("Account storage is full");failed++;break}}
+    status("ok")}
+  pumping=false;status("ok");
+}
+async function initSync(){
+  const C=window.claude;if(!C||typeof C.use!=="function"){status("local");return}
+  status("wait");
+  try{
+    C.use("downloads").then(d=>{downloads=d||null}).catch(()=>{});
+    const [db,user]=await Promise.all([C.use("db"),C.use("user")]);
+    if(!db||!user){status("local");return}
+    const uid=await user.id();if(!uid){status("local");return}
+    coll=db.collection("data/users/"+uid);
+    const timer=setTimeout(()=>{if(!ready)status("off")},10000);
+    coll.onSnapshot(snap=>{
+      let changed=false;
+      for(const d of snap.docs){const r=d.data();if(!r||typeof r.id!=="string")continue;remote[r.id]=r.updatedAt||"";const l=entries[r.id];if(!l||newer(r.updatedAt,l.updatedAt)){entries[r.id]=norm(clone(r));changed=true}}
+      if(changed){persist();render()}
+      if(!snap.metadata.fromCache&&!ready){ready=true;clearTimeout(timer);for(const id in entries)if(newer(entries[id].updatedAt,remote[id]))queue.add(id);pump()}
+      if(ready)status("ok");
+    },()=>{clearTimeout(timer);coll=null;status("local")});
+  }catch(e){status("local")}
+}
+
+
+/* haptics: vibrate where supported; on iPhone (Safari 18+) a tap on a switch label gives a light tick */
+const haptic=(()=>{let lab=null;return()=>{try{if(navigator.vibrate){navigator.vibrate(10);return}
+  if(!lab){const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.id="hapt";i.tabIndex=-1;i.setAttribute("aria-hidden","true");i.style.cssText="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";
+   lab=document.createElement("label");lab.htmlFor="hapt";lab.setAttribute("aria-hidden","true");lab.style.cssText="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";document.body.append(i,lab)}
+  lab.click()}catch(e){}}})();
+/* swipe from the left edge to close the open sheet (the X stays as the visible way) */
+(()=>{let sx=0,sy=0,sh=null,dx=0,on=false;
+  document.addEventListener("touchstart",e=>{const t=e.touches[0];sh=document.querySelector(".sheet.on");if(!sh||t.clientX>28||$("dlg").classList.contains("on")){sh=null;return}sx=t.clientX;sy=t.clientY;dx=0;on=false},{passive:true});
+  document.addEventListener("touchmove",e=>{if(!sh)return;const t=e.touches[0];dx=t.clientX-sx;const dy=Math.abs(t.clientY-sy);if(!on&&(dy>24&&dy>dx)){sh=null;return}if(dx>12){on=true;sh.classList.add("drag");sh.style.transform=`translateX(${Math.max(0,dx)*.55}px)`}},{passive:true});
+  document.addEventListener("touchend",()=>{if(!sh)return;const s2=sh;sh=null;s2.classList.remove("drag");if(on&&dx>90){s2.style.transition="transform .16s";const b=s2.querySelector("[data-close]");s2.style.transform="";if(b)b.click()}else{s2.style.transition="transform .2s";s2.style.transform=""}setTimeout(()=>{s2.style.transition=""},220)},{passive:true});})();
+/* calm dimming at night */
+function applyDim(){let m="auto";try{m=localStorage.getItem("nightlog.dim")||"auto"}catch(e){}const h=new Date().getHours();const on=m==="on"||(m==="auto"&&(h>=21||h<8));document.documentElement.classList.toggle("dim",on);
+  if($("dimSeg")){$("dimSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===m));$("dimNote").textContent=on?"on now":"off now"}}
+$("dimSeg").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;try{localStorage.setItem("nightlog.dim",b.dataset.v)}catch(e){}haptic();applyDim()};
+applyDim();setInterval(applyDim,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)applyDim()});
+/* gentle consistency: the last 12 weeks as dots, no streak counter */
+function calHTML(L){const by={};for(const e of L){const k=e.wake;if(!k)continue;const c=by[k]||(by[k]={n:0,nr:0,l:0});if(e.noRecall)c.nr++;else{c.n++;if((nightLuc(e)||0)>=3)c.l++}}
+  const d=new Date();d.setHours(12,0,0,0);const today=d.toISOString().slice(0,10);const dow=(d.getDay()+6)%7;const start=new Date(d);start.setDate(d.getDate()-dow-7*11);
+  const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;let h="",logged=0;
+  for(let i=0;i<84;i++){const x=new Date(start);x.setDate(start.getDate()+i);const k=ymd(x),c=by[k],fut=k>ymd(d);if(c)logged++;
+    const cls=fut?"f":c?(c.l?"l":c.n?"d":"nr"):"";h+=`<i class="${cls}${k===ymd(d)?" t":""}" title="${k}${c?` · ${c.n} dream entr${c.n===1?"y":"ies"}${c.l?" · lucid":""}${c.nr?" · no recall":""}`:""}"></i>`}
+  return `<div class="cal" role="img" aria-label="${logged} of the last 84 nights logged">${h}</div><div class="calkey"><span><em style="--c:var(--edge)"></em>not logged</span><span><em style="--c:var(--ph)"></em>no recall</span><span><em style="--c:var(--acc)"></em>dreams</span><span><em style="--c:var(--pink)"></em>lucid (3+)</span></div>`}
+
+/* themes: picker in Export & settings */
+function paintThemes(){const cur=window.NL_SKIN||"riso",T=window.NL_THEMES||{};
+  $("thName").textContent=T[cur]?T[cur].name:"";
+  $("themes").innerHTML=(window.NL_ORDER||[]).map(id=>{const t=T[id],g=t.g;
+    const st=`--tb:${t.bg};--ti:${t.ink};--td:color-mix(in srgb,${t.ink} 58%,${t.bg});--te:color-mix(in srgb,${t.ink} 16%,${t.bg});--ta:${t.acc};--tg:${window.NL_GRAD(g)}`;
+    return `<button class="th" data-th="${id}" aria-pressed="${id===cur}" style="${st}"><span class="sw"></span><b>${esc(t.name)}</b><small>${esc(t.from)}</small><span class="dots">${[t.acc,t.pink,t.vio,t.mint].map(c=>`<i style="--c:${c}"></i>`).join("")}</span></button>`}).join("")}
+$("themes").onclick=ev=>{const b=ev.target.closest(".th");if(!b)return;const id=b.dataset.th;if(id===window.NL_SKIN)return;
+  window.nlTheme(id);try{localStorage.setItem("nightlog.theme",id)}catch(e){}
+  paintThemes();haptic();toast((window.NL_THEMES[id]||{}).name+" on")};
+
+
+
+
+const tick=()=>{const d=new Date();$("nowStamp").textContent=fmtDay(d)+" · "+fmtTime(d)};tick();setInterval(tick,30000);
+render();status("local");initSync();
+restoreIDB();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(p=>{storePersist=p;if(status.m)status(status.m)}).catch(()=>{})}catch(e){}
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!window.claude){navigator.serviceWorker.register("sw.js").catch(()=>{});
+  let updated=false;const hadSW=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadSW)updated=true});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&updated&&!document.querySelector(".sheet.on")&&!$("dlg").classList.contains("on")){updated=false;location.reload()}})}
+}
+</script>
+</body>
+</html>
