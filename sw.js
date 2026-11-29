@@ -1,5 +1,5 @@
 // Night Log offline worker. Change VERSION whenever you upload new app files.
-const VERSION = "nightlog-v48";
+const VERSION = "nightlog-v52";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-sigil-180.png", "./icon-sigil-192.png", "./icon-sigil-512.png", "./icon-sigil-maskable-512.png"];
 
 self.addEventListener("install", (e) => {

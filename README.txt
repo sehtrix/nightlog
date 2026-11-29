@@ -71,7 +71,7 @@ SETUP (about 10 minutes, once)
    Another journal's JSON export imports the same way.
 
 8. Themes
-   Export (download icon) > Theme at the bottom. Twelve colour themes;
+   Export (download icon) > Theme at the bottom. Thirteen colour themes (Moonlit grove is the default);
    the choice is saved on this phone. The home-screen icon is the same
    in every theme.
 

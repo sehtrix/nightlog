@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#070606">
+<meta name="theme-color" content="#0a0a0b">
 <meta name="apple-mobile-web-app-title" content="Night Log">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-sigil-180.png">
@@ -353,6 +353,8 @@ details.more[open]>summary::after{content:"−"}
 (function(){
 /* themes: dark stock + inks taken from the cosmos vision board */
 var T={
+ grove:{name:"Moonlit grove",from:"turquoise glow, violet and silver on black",bg:"#0a0a0b",ink:"#ebe9f2",acc:"#3fd6b8",pink:"#b49cf2",vio:"#8f72e6",warn:"#e9d68f",mint:"#86ead6",cyan:"#7a8cf0",g:["#c3b0f6","#9a7fec","#45c9c4","#86e9d4"],
+  fix:{card:"#141416",edge:"#2a2a2e",bg2:"#121214",nr:"#151517",glow:"#18181b",track:"#1b1b1e",box:"#141416",neutral:"#36363b",dim:"#9b99a3",ph:"#5d5b64",on:"#0a0a0b"}},
  riso:{name:"Riso night",from:"orange & pink riso on black stock",bg:"#070606",ink:"#efe9dd",acc:"#ff7d1f",pink:"#ff8cc3",vio:"#c58cff",warn:"#ffc21a",mint:"#4dfcc0",cyan:"#29c4ff",g:["#ffb3d6","#ff9a4a","#ff7d1f","#ffcf73"],
   fix:{dim:"#9a948a",card:"#131110",edge:"#2c2824",bg2:"#161514",nr:"#171513",glow:"#1c1916",track:"#1d1a17",box:"#151311",ph:"#5a554e",neutral:"#3a3631",on:"#070606"}},
  garden:{name:"Night garden",from:"bioluminescent foliage after dark",bg:"#040a0b",ink:"#e2f3ee",acc:"#3dffc8",pink:"#8ff0ff",vio:"#a98cff",warn:"#e8ff6a",mint:"#7dffb0",cyan:"#29c4ff",g:["#c8fff1","#3dffc8","#29c4ff","#a98cff"]},
@@ -380,14 +382,14 @@ function grad(g,even){if(g.length===4&&!even)return "linear-gradient(100deg,"+g[
   return "linear-gradient(100deg,"+g.map(function(c,i){return c+" "+Math.round(i/(g.length-1)*1000)/10+"%"}).join(",")+")"}
 window.NL_GRAD=grad;
 window.NL_THEMES=T;window.NL_ORDER=Object.keys(T);
-window.nlTheme=function(id){if(!T[id])id="riso";var v=derive(T[id]),d=document.documentElement;
+window.nlTheme=function(id){if(!T[id])id="grove";var v=derive(T[id]),d=document.documentElement;
   for(var k in v)d.style.setProperty("--"+k,v[k]);d.setAttribute("data-skin",id);
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",v.bg);
   /* canvas palette: every slot distinct so captured colours can be remapped */
   var tc={ink:v.ink,dim:v.ph,acc:v.acc,pink:v.pink,vio:v.vio,yel:v.warn,mint:v.mint,cyan:v.cyan},seen={};
   for(var key in tc){var c=tc[key];while(seen[c]){var a=rgb(c);a[2]=a[2]>128?a[2]-1:a[2]+1;c=hex(a)}seen[c]=1;tc[key]=c}
   window.NL_TC=tc;window.NL_SKIN=id;return v};
-var s="riso";try{s=localStorage.getItem("nightlog.theme")||"riso"}catch(e){}
+var s="grove";try{/* one-time switch to the new default theme */if(localStorage.getItem("nightlog.themeV")!=="2"){localStorage.setItem("nightlog.theme","grove");localStorage.setItem("nightlog.themeV","2")}s=localStorage.getItem("nightlog.theme")||"grove"}catch(e){}
 window.nlTheme(s);
 })();
 </script>
@@ -1416,7 +1418,7 @@ function calHTML(L){const by={};for(const e of L){const k=e.wake;if(!k)continue;
   return `<div class="cal" role="img" aria-label="${logged} of the last 84 nights logged">${h}</div><div class="calkey"><span><em style="--c:var(--edge)"></em>not logged</span><span><em style="--c:var(--ph)"></em>no recall</span><span><em style="--c:var(--acc)"></em>dreams</span><span><em style="--c:var(--pink)"></em>lucid (3+)</span></div>`}
 
 /* themes: picker in Export & settings */
-function paintThemes(){const cur=window.NL_SKIN||"riso",T=window.NL_THEMES||{};
+function paintThemes(){const cur=window.NL_SKIN||"grove",T=window.NL_THEMES||{};
   $("thName").textContent=T[cur]?T[cur].name:"";
   $("themes").innerHTML=(window.NL_ORDER||[]).map(id=>{const t=T[id],g=t.g;
     const st=`--tb:${t.bg};--ti:${t.ink};--td:color-mix(in srgb,${t.ink} 58%,${t.bg});--te:color-mix(in srgb,${t.ink} 16%,${t.bg});--ta:${t.acc};--tg:${window.NL_GRAD(g)}`;
